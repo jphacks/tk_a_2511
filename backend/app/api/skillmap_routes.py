@@ -4,6 +4,7 @@ SkillMap関連のAPIエンドポイント
 import logging
 from flask import Blueprint, request, jsonify, send_file
 from app.services.skillmap_service import SkillMapService
+from app.services.html_template_service import HTMLTemplateService
 
 logger = logging.getLogger(__name__)
 
@@ -148,3 +149,56 @@ def get_skillmap_info():
     except Exception as e:
         logger.error(f"Error in get_skillmap_info: {str(e)}")
         return jsonify({'error': f'情報取得中にエラーが発生しました: {str(e)}'}), 500
+
+
+@skillmap_bp.route('/parse-html', methods=['POST'])
+def parse_html():
+    """
+    HTMLファイルからSkillMapデータを抽出するAPI
+    multipart/form-dataでアップロードされたHTMLファイルを解析
+    """
+    try:
+        # アップロードされたファイルを取得
+        if 'file' not in request.files:
+            logger.warning("No file provided in parse-html request")
+            return jsonify({'error': 'ファイルが提供されていません'}), 400
+        
+        file = request.files['file']
+        
+        # ファイルの基本検証
+        if not file.filename:
+            logger.warning("No filename in parse-html request")
+            return jsonify({'error': 'ファイルが選択されていません'}), 400
+        
+        if not file.filename.endswith('.html'):
+            logger.warning(f"Invalid file type: {file.filename}")
+            return jsonify({'error': 'HTMLファイル(.html)をアップロードしてください'}), 400
+        
+        # ファイルサイズチェック（10MB制限）
+        file.seek(0, 2)  # ファイル末尾に移動
+        file_size = file.tell()
+        file.seek(0)  # ファイル先頭に戻す
+        
+        if file_size > 10 * 1024 * 1024:  # 10MB
+            logger.warning(f"File too large: {file_size} bytes")
+            return jsonify({'error': 'ファイルサイズが大きすぎます（最大10MB）'}), 400
+        
+        # HTMLコンテンツを読み取り
+        html_content = file.read().decode('utf-8')
+        
+        # HTMLTemplateServiceを使用してパース
+        parsed_data = HTMLTemplateService.parse_html_file(html_content)
+        
+        # 解析されたデータを返却
+        logger.info(f"HTML file parsed successfully: {file.filename}")
+        return jsonify(parsed_data)
+        
+    except ValueError as e:
+        logger.warning(f"Validation error in parse_html: {str(e)}")
+        return jsonify({'error': str(e)}), 400
+    except UnicodeDecodeError as e:
+        logger.error(f"Encoding error in parse_html: {str(e)}")
+        return jsonify({'error': 'ファイルの文字コードが不正です。UTF-8形式のHTMLファイルをアップロードしてください'}), 400
+    except Exception as e:
+        logger.error(f"Unexpected error in parse_html: {str(e)}")
+        return jsonify({'error': f'HTMLファイル解析中にエラーが発生しました: {str(e)}'}), 500
