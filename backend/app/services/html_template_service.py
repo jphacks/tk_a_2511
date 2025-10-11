@@ -2,6 +2,7 @@
 HTMLテンプレート生成サービス
 """
 import json
+import re
 import logging
 from typing import Dict, Any
 from datetime import datetime
@@ -11,6 +12,70 @@ logger = logging.getLogger(__name__)
 
 class HTMLTemplateService:
     """HTMLテンプレート生成サービスクラス"""
+    
+    @staticmethod
+    def parse_html_file(html_content: str) -> Dict[str, Any]:
+        """
+        HTMLファイルからskillMapDataを抽出
+        
+        Args:
+            html_content: HTMLファイルの内容
+        
+        Returns:
+            抽出されたSkillMapデータの辞書
+        
+        Raises:
+            ValueError: HTMLが無効な場合、またはskillMapDataが見つからない場合
+            Exception: パース中にエラーが発生した場合
+        """
+        try:
+            if not html_content or not html_content.strip():
+                raise ValueError('HTMLコンテンツが空です')
+            
+            # const skillMapData = {...}; を抽出
+            # より柔軟なパターン：改行や空白を許容
+            pattern = r'const\s+skillMapData\s*=\s*(\{[\s\S]*?\});'
+            match = re.search(pattern, html_content)
+            
+            if not match:
+                logger.warning("skillMapData not found in HTML")
+                raise ValueError('HTMLファイルからskillMapDataが見つかりませんでした。正しいSkillMap HTMLファイルを選択してください。')
+            
+            json_str = match.group(1)
+            
+            # JavaScriptオブジェクトをJSONとしてパース
+            try:
+                data = json.loads(json_str)
+                logger.info("Successfully parsed skillMapData from HTML")
+                
+                # 基本的な構造検証
+                if not isinstance(data, dict):
+                    raise ValueError('skillMapDataの形式が不正です')
+                
+                # 必須フィールドの確認
+                if 'profile' not in data:
+                    logger.warning("profile not found in skillMapData")
+                    data['profile'] = {}
+                
+                if 'skills' not in data:
+                    logger.warning("skills not found in skillMapData")
+                    data['skills'] = []
+                
+                if 'experiences' not in data:
+                    logger.warning("experiences not found in skillMapData")
+                    data['experiences'] = []
+                
+                return data
+                
+            except json.JSONDecodeError as e:
+                logger.error(f"JSON parsing failed: {str(e)}")
+                raise ValueError(f'skillMapDataのJSON解析に失敗しました: {str(e)}')
+            
+        except ValueError as e:
+            raise
+        except Exception as e:
+            logger.error(f"HTML parsing failed: {str(e)}")
+            raise Exception(f'HTMLファイルの解析中にエラーが発生しました: {str(e)}')
     
     @staticmethod
     def generate_skill_profile_html(user_data: Dict[str, Any]) -> str:
@@ -115,8 +180,13 @@ class HTMLTemplateService:
         skills = user_data.get('skills', [])
         experiences = user_data.get('experiences', [])
         
-        total_skills = len(skills)
-        avg_years = round(sum(skill.get('years', 0) for skill in skills) / max(len(skills), 1), 1)
+        # エキスパートスキル数（レベル4-5のスキル）
+        expert_skills = len([s for s in skills if s.get('level', 0) >= 4])
+        
+        # スキルカテゴリ数（スキルが存在するカテゴリの数）
+        skill_categories = len(set(s.get('category', '') for s in skills if s.get('category', '')))
+        
+        # プロジェクト数
         total_projects = len(experiences)
         
         # HTMLテンプレートを生成
@@ -610,16 +680,19 @@ class HTMLTemplateService:
       <div id="tab-overview" class="tab-content active">
         <div class="summary-cards">
           <div class="summary-card">
-            <div class="number">{total_skills}</div>
-            <div class="label">総スキル数</div>
+            <div class="number">{expert_skills}</div>
+            <div class="label">エキスパートスキル</div>
+            <div class="sublabel" style="font-size: 12px; margin-top: 4px; opacity: 0.8;">(レベル4-5)</div>
           </div>
           <div class="summary-card">
-            <div class="number">{avg_years}</div>
-            <div class="label">平均経験年数</div>
+            <div class="number">{skill_categories}</div>
+            <div class="label">スキルカテゴリ</div>
+            <div class="sublabel" style="font-size: 12px; margin-top: 4px; opacity: 0.8;">領域</div>
           </div>
           <div class="summary-card">
             <div class="number">{total_projects}</div>
             <div class="label">プロジェクト</div>
+            <div class="sublabel" style="font-size: 12px; margin-top: 4px; opacity: 0.8;">件</div>
           </div>
         </div>
         
