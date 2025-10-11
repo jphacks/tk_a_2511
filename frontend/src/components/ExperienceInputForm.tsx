@@ -19,11 +19,11 @@ const experienceDetailsMap: { [key: string]: string[] } = {
 
 const ExperienceInputForm: React.FC<ExperienceInputFormProps> = ({ initialData, onNext, onBack }) => {
   const [experiences, setExperiences] = useState<Experience[]>(initialData && initialData.length > 0 ? initialData : [
-    { experienceType: '', title: '', description: '', period: '', organization: '', tags: [] }
+    { experienceType: '', title: '', description: '', periodStart: '', periodEnd: '', organization: '', tags: [] }
   ]);
 
   const addExperience = () => {
-    setExperiences([...experiences, { experienceType: '', title: '', description: '', period: '', organization: '', tags: [] }]);
+    setExperiences([...experiences, { experienceType: '', title: '', description: '', periodStart: '', periodEnd: '', organization: '', tags: [] }]);
   };
 
   const removeExperience = (index: number) => {
@@ -142,14 +142,31 @@ const ExperienceInputForm: React.FC<ExperienceInputFormProps> = ({ initialData, 
                     <label className="block text-sm font-medium text-gray-700 mb-1">
                       期間 *
                     </label>
-                    <input
+                    {/* <input
                       type="text"
                       required
                       value={experience.period}
                       onChange={(e) => updateExperience(index, 'period', e.target.value)}
                       className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500"
                       placeholder="2023年4月 - 2024年3月"
-                    />
+                    /> */}
+                    <div className="flex items-center">
+                      <input
+                        type="month"
+                        required
+                        value={experience.periodStart}
+                        onChange={(e) => updateExperience(index, 'periodStart', e.target.value)}
+                        className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500"
+                      />
+                      <span className="mx-2">~</span>
+                      <input
+                        type="month"
+                        required
+                        value={experience.periodEnd}
+                        onChange={(e) => updateExperience(index, 'periodEnd', e.target.value)}
+                        className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500"
+                      />
+                    </div>
                   </div>
                 )}
 

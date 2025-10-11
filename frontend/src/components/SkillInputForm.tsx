@@ -371,7 +371,7 @@ const SkillInputForm: React.FC<SkillInputFormProps> = ({ initialData, onNext, on
                             <label className="block text-sm font-medium text-gray-700 mb-1">
                               経験年数
                             </label>
-                            <select
+                            {/* <select
                               value={skill.years || 1}
                               onChange={(e) => updateSkillInCategory(category, index, 'years', parseInt(e.target.value))}
                               className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500"
@@ -387,7 +387,15 @@ const SkillInputForm: React.FC<SkillInputFormProps> = ({ initialData, onNext, on
                               <option value={8}>8年</option>
                               <option value={9}>9年</option>
                               <option value={10}>10年以上</option>
-                            </select>
+                            </select> */}
+                            <input
+                              type="number"
+                              min={0.5}
+                              step={0.5}
+                              value={skill.years || 0.5}
+                              onChange={(e) => updateSkillInCategory(category, index, 'years', parseFloat(e.target.value))}
+                              className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500"
+                            />
                           </div>
                         </div>
                       </div>

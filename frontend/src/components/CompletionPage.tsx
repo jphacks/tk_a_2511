@@ -105,9 +105,9 @@ const CompletionPage: React.FC<CompletionPageProps> = ({ data, onBackToStart }) 
                     </span>
                     <span className="font-medium text-gray-800">{experience.title}</span>
                   </div>
-                  {experience.period && (
+                  {experience.periodStart && experience.periodEnd && (
                     <p className="text-sm text-gray-600 mb-1">
-                      <span className="font-medium">期間:</span> {experience.period}
+                      <span className="font-medium">期間:</span> {experience.periodStart} - {experience.periodEnd}
                     </p>
                   )}
                   {experience.organization && (
