@@ -74,7 +74,7 @@ function App() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center py-6">
             <div className="flex items-center">
-              <h1 className="text-2xl font-bold text-white">SkillMap Visualizer</h1>
+              <h1 className="text-2xl font-bold text-white">PortProf Generator</h1>
             </div>
             {currentState !== 'start' && currentState !== 'htmlUpload' && (
               <nav className="flex space-x-4">

@@ -205,7 +205,7 @@ class HTMLTemplateService:
     
     body {{
       font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Hiragino Sans', sans-serif;
-      background: #eaeaf7;
+      background: #F4EADE;
       min-height: 100vh;
       padding: 20px;
       color: #333;
@@ -239,7 +239,7 @@ class HTMLTemplateService:
     
     .header .title {{
       font-size: 20px;
-      color: #2020ae;
+      color: #2988BC;
       margin-bottom: 20px;
     }}
     
@@ -273,9 +273,9 @@ class HTMLTemplateService:
     }}
     
     .tab.active {{
-      background: #2020ae;
+      background: #2988BC;
       color: white;
-      box-shadow: 0 4px 15px rgba(100, 149, 237, 0.4);
+      box-shadow: 0 4px 15px rgba(41, 136, 188, 0.4);
     }}
     
     .tab:hover:not(.active) {{
@@ -334,11 +334,11 @@ class HTMLTemplateService:
     .skill-category:hover {{
       transform: translateY(-5px);
       box-shadow: 0 10px 30px rgba(0,0,0,0.1);
-      border-color: #2020ae;
+      border-color: #2988BC;
     }}
     
     .skill-category h3 {{
-      color: #2020ae;
+      color: #2988BC;
       margin-bottom: 20px;
       font-size: 20px;
       display: flex;
@@ -353,7 +353,7 @@ class HTMLTemplateService:
       margin-bottom: 12px;
       cursor: pointer;
       transition: all 0.3s;
-      border-left: 4px solid #2020ae;
+      border-left: 4px solid #2988BC;
     }}
     
     .skill-item:hover {{
@@ -413,7 +413,7 @@ class HTMLTemplateService:
       top: 0;
       bottom: 0;
       width: 3px;
-      background: #ff6347;
+      background: #ED8C72;
     }}
     
     .experience-item {{
@@ -430,9 +430,9 @@ class HTMLTemplateService:
       width: 16px;
       height: 16px;
       border-radius: 50%;
-      background: #ff6347;
+      background: #ED8C72;
       border: 4px solid white;
-      box-shadow: 0 0 0 3px #ff6347;
+      box-shadow: 0 0 0 3px #ED8C72;
     }}
     
     .experience-header {{
@@ -451,7 +451,7 @@ class HTMLTemplateService:
     }}
     
     .experience-period {{
-      background: #2020ae;
+      background: #2988BC;
       color: white;
       padding: 6px 16px;
       border-radius: 20px;
@@ -461,7 +461,7 @@ class HTMLTemplateService:
     
     .experience-organization {{
       font-size: 16px;
-      color: #2020ae;
+      color: #2988BC;
       margin-bottom: 12px;
       font-weight: 500;
     }}
@@ -544,9 +544,9 @@ class HTMLTemplateService:
     
     .filter-btn {{
       padding: 10px 20px;
-      border: 2px solid #2020ae;
+      border: 2px solid #2988BC;
       background: white;
-      color: #2020ae;
+      color: #2988BC;
       border-radius: 25px;
       cursor: pointer;
       transition: all 0.3s;
@@ -559,7 +559,7 @@ class HTMLTemplateService:
     }}
     
     .filter-btn.active {{
-      background: #2020ae;
+      background: #2988BC;
       color: white;
     }}
     
@@ -572,12 +572,12 @@ class HTMLTemplateService:
     }}
     
     .summary-card {{
-      background: #2020ae;
+      background: #2988BC;
       color: white;
       padding: 25px;
       border-radius: 15px;
       text-align: center;
-      box-shadow: 0 10px 30px rgba(100, 149, 237, 0.3);
+      box-shadow: 0 10px 30px rgba(41, 136, 188, 0.3);
     }}
     
     .summary-card .number {{
@@ -597,7 +597,7 @@ class HTMLTemplateService:
       padding: 20px;
       background: #f8f9fa;
       border-radius: 10px;
-      border-left: 4px solid #2020ae;
+      border-left: 4px solid #2988BC;
       font-size: 14px;
       color: #666;
     }}
@@ -696,12 +696,12 @@ class HTMLTemplateService:
           </div>
         </div>
         
-        <h2 style="margin-bottom: 20px; color: #2020ae;">スキルレーダー</h2>
+        <h2 style="margin-bottom: 20px; color: #2988BC;">スキルレーダー</h2>
         <div class="radar-container">
           <canvas id="radar-chart" width="500" height="500"></canvas>
         </div>
         
-        <h2 style="margin: 40px 0 20px; color: #2020ae;">トップスキル</h2>
+        <h2 style="margin: 40px 0 20px; color: #2988BC;">トップスキル</h2>
         <div class="skill-categories" id="top-skills">
           <!-- JavaScript で動的に生成 -->
         </div>
@@ -710,7 +710,7 @@ class HTMLTemplateService:
       <!-- スキル詳細タブ -->
       <div id="tab-skills" class="tab-content">
         <div class="filter-section">
-          <h3 style="margin-bottom: 15px; color: #2020ae;">カテゴリで絞り込み</h3>
+          <h3 style="margin-bottom: 15px; color: #2988BC;">カテゴリで絞り込み</h3>
           <div class="filter-buttons">
             <button class="filter-btn active" onclick="filterSkills('all')">すべて</button>
             <button class="filter-btn" onclick="filterSkills('プログラミング言語')">プログラミング言語</button>
@@ -729,7 +729,7 @@ class HTMLTemplateService:
       
       <!-- 経験タブ -->
       <div id="tab-experience" class="tab-content">
-        <h2 style="margin-bottom: 30px; color: #2020ae;">経験タイムライン</h2>
+        <h2 style="margin-bottom: 30px; color: #2988BC;">経験タイムライン</h2>
         <div class="experience-timeline" id="experience-timeline">
           <!-- JavaScript で動的に生成 -->
         </div>
@@ -904,9 +904,9 @@ class HTMLTemplateService:
           
           // データプロット
           ctx.beginPath();
-          ctx.strokeStyle = '#ff6347';
+          ctx.strokeStyle = '#ED8C72';
           ctx.lineWidth = 3;
-          ctx.fillStyle = 'rgba(255, 99, 71, 0.2)';
+          ctx.fillStyle = 'rgba(237, 140, 114, 0.2)';
           
           categoryLevels.forEach((cat, i) => {{
             const angle = angleStep * i - Math.PI / 2;
@@ -934,7 +934,7 @@ class HTMLTemplateService:
             
             ctx.beginPath();
             ctx.arc(x, y, 6, 0, Math.PI * 2);
-            ctx.fillStyle = '#ff6347';
+            ctx.fillStyle = '#ED8C72';
             ctx.fill();
             ctx.strokeStyle = 'white';
             ctx.lineWidth = 2;
@@ -1197,7 +1197,7 @@ class HTMLTemplateService:
       const modalBody = document.getElementById('modal-body');
       
       modalBody.innerHTML = `
-        <h2 style="color: #2020ae; margin-bottom: 10px;">${{skill.name}}</h2>
+        <h2 style="color: #2988BC; margin-bottom: 10px;">${{skill.name}}</h2>
         <div style="display: flex; align-items: center; gap: 20px; margin-bottom: 20px;">
           <div>
             <div style="color: #ffc107; font-size: 24px; margin-bottom: 5px;">
@@ -1206,7 +1206,7 @@ class HTMLTemplateService:
             <div style="color: #666;">レベル ${{skill.level}}/5</div>
           </div>
           <div>
-            <div style="font-size: 24px; font-weight: bold; color: #2020ae;">${{skill.years}}</div>
+            <div style="font-size: 24px; font-weight: bold; color: #2988BC;">${{skill.years}}</div>
             <div style="color: #666;">年の経験</div>
           </div>
         </div>
@@ -1235,14 +1235,14 @@ class HTMLTemplateService:
               }}
               
               return `
-                <div style="background: #f8f9fa; padding: 15px; border-radius: 10px; margin-bottom: 12px; border-left: 4px solid #2020ae;">
+                <div style="background: #f8f9fa; padding: 15px; border-radius: 10px; margin-bottom: 12px; border-left: 4px solid #2988BC;">
                   <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px; flex-wrap: wrap; gap: 10px;">
                     <div style="font-weight: 600; color: #333;">${{exp.title}}</div>
-                    <div style="background: #2020ae; color: white; padding: 4px 12px; border-radius: 15px; font-size: 12px;">
+                    <div style="background: #2988BC; color: white; padding: 4px 12px; border-radius: 15px; font-size: 12px;">
                       ${{periodDisplay}}
                     </div>
                   </div>
-                  <div style="font-size: 14px; color: #2020ae; margin-bottom: 8px;">${{exp.experienceType}}</div>
+                  <div style="font-size: 14px; color: #2988BC; margin-bottom: 8px;">${{exp.experienceType}}</div>
                   <div style="font-size: 14px; color: #666; line-height: 1.6;">${{exp.description}}</div>
                 </div>
               `;
@@ -1250,7 +1250,7 @@ class HTMLTemplateService:
           </div>
         ` : ''}}
         
-        <div style="background: #f8f9fa; padding: 15px; border-radius: 10px; border-left: 4px solid #2020ae;">
+        <div style="background: #f8f9fa; padding: 15px; border-radius: 10px; border-left: 4px solid #2988BC;">
           <div style="font-size: 14px; color: #666;">
             カテゴリ: <strong>${{SKILL_CATEGORIES.find(c => c.id === skill.category).name}}</strong>
           </div>
