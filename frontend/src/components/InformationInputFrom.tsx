@@ -20,14 +20,14 @@ const InformationInputForm: React.FC<InformationInputFormProps> = ({ initialData
   };
 
   return (
-    <div className="max-w-4xl mx-auto p-6 bg-white rounded-lg shadow-lg">
+    <div className="max-w-4xl mx-auto p-6 bg-background-light rounded-lg shadow-lg">
       <div className="mb-6">
         <h2 className="text-2xl font-bold text-gray-800">ユーザー情報入力</h2>
         <p className="text-sm text-gray-600 mt-2">ステップ 1 / 3</p>
       </div>
       
       <form onSubmit={handleSubmit} className="space-y-6">
-        <div className="bg-gray-50 p-6 rounded-lg">
+        <div className="bg-background-lighter p-6 rounded-lg">
           <h3 className="text-lg font-semibold text-gray-700 mb-4">基本情報</h3>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
@@ -39,7 +39,7 @@ const InformationInputForm: React.FC<InformationInputFormProps> = ({ initialData
                 required
                 value={userInfo.name}
                 onChange={(e) => setUserInfo({ ...userInfo, name: e.target.value })}
-                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500"
                 placeholder="山田太郎"
               />
             </div>
@@ -52,7 +52,7 @@ const InformationInputForm: React.FC<InformationInputFormProps> = ({ initialData
                 required
                 value={userInfo.title}
                 onChange={(e) => setUserInfo({ ...userInfo, title: e.target.value })}
-                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500"
                 placeholder="Web Developer"
               />
             </div>
@@ -88,7 +88,7 @@ const InformationInputForm: React.FC<InformationInputFormProps> = ({ initialData
         <div className="flex justify-end">
           <button
             type="submit"
-            className="px-8 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors font-medium"
+            className="px-8 py-3 bg-primary-600 text-white rounded-lg hover:bg-primary-700 transition-colors font-medium"
           >
             次へ
           </button>

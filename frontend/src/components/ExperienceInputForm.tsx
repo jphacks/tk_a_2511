@@ -19,11 +19,11 @@ const experienceDetailsMap: { [key: string]: string[] } = {
 
 const ExperienceInputForm: React.FC<ExperienceInputFormProps> = ({ initialData, onNext, onBack }) => {
   const [experiences, setExperiences] = useState<Experience[]>(initialData && initialData.length > 0 ? initialData : [
-    { experienceType: '', title: '', description: '', period: '', tags: [] }
+    { experienceType: '', title: '', description: '', periodStart: '', periodEnd: '', tags: [] }
   ]);
 
   const addExperience = () => {
-    setExperiences([...experiences, { experienceType: '', title: '', description: '', period: '', tags: [] }]);
+    setExperiences([...experiences, { experienceType: '', title: '', description: '', periodStart: '', periodEnd: '', tags: [] }]);
   };
 
   const removeExperience = (index: number) => {
@@ -53,34 +53,34 @@ const ExperienceInputForm: React.FC<ExperienceInputFormProps> = ({ initialData, 
   };
 
   return (
-    <div className="max-w-4xl mx-auto p-6 bg-white rounded-lg shadow-lg">
+    <div className="max-w-4xl mx-auto p-6 bg-background-light rounded-lg shadow-lg">
       <div className="mb-6">
         <h2 className="text-2xl font-bold text-gray-800">経験情報入力</h2>
         <p className="text-sm text-gray-600 mt-2">ステップ 3 / 3</p>
       </div>
       
       <form onSubmit={handleSubmit} className="space-y-6">
-        <div className="bg-gray-50 p-6 rounded-lg">
+        <div className="bg-background-lighter p-6 rounded-lg">
           <div className="flex justify-between items-center mb-4">
             <h3 className="text-lg font-semibold text-gray-700">経験情報</h3>
             <button
               type="button"
               onClick={addExperience}
-              className="px-4 py-2 bg-green-500 text-white rounded-md hover:bg-green-600 transition-colors"
+              className="px-4 py-2 bg-secondary-600 text-white rounded-md hover:bg-secondary-700 transition-colors"
             >
               経験追加
             </button>
           </div>
           
           {experiences.map((experience, index) => (
-            <div key={index} className="bg-white p-4 rounded-md mb-4 border">
+            <div key={index} className="bg-background-lighter p-4 rounded-md mb-4 border">
               <div className="flex justify-between items-center mb-3">
                 <span className="text-sm font-medium text-gray-600">経験 {index + 1}</span>
                 {experiences.length > 1 && (
                   <button
                     type="button"
                     onClick={() => removeExperience(index)}
-                    className="text-red-500 hover:text-red-700 text-sm"
+                    className="text-gray-500 hover:text-gray-700 text-sm"
                   >
                     削除
                   </button>
@@ -124,7 +124,7 @@ const ExperienceInputForm: React.FC<ExperienceInputFormProps> = ({ initialData, 
                       required
                       value={experience.title}
                       onChange={(e) => updateExperience(index, 'title', e.target.value)}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500"
                     >
                       <option value="">選択してください</option>
                       {experienceDetailsMap[experience.experienceType]?.map((option) => (
@@ -142,14 +142,31 @@ const ExperienceInputForm: React.FC<ExperienceInputFormProps> = ({ initialData, 
                     <label className="block text-sm font-medium text-gray-700 mb-1">
                       期間 *
                     </label>
-                    <input
+                    {/* <input
                       type="text"
                       required
                       value={experience.period}
                       onChange={(e) => updateExperience(index, 'period', e.target.value)}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500"
                       placeholder="2023年4月 - 2024年3月"
-                    />
+                    /> */}
+                    <div className="flex items-center">
+                      <input
+                        type="month"
+                        required
+                        value={experience.periodStart}
+                        onChange={(e) => updateExperience(index, 'periodStart', e.target.value)}
+                        className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500"
+                      />
+                      <span className="mx-2">~</span>
+                      <input
+                        type="month"
+                        required
+                        value={experience.periodEnd}
+                        onChange={(e) => updateExperience(index, 'periodEnd', e.target.value)}
+                        className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500"
+                      />
+                    </div>
                   </div>
                 )}
 
@@ -163,7 +180,7 @@ const ExperienceInputForm: React.FC<ExperienceInputFormProps> = ({ initialData, 
                       type="text"
                       value={experience.organization}
                       onChange={(e) => updateExperience(index, 'organization', e.target.value)}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500"
                       placeholder="所属組織や大学名など"
                     />
                   </div>
@@ -179,7 +196,7 @@ const ExperienceInputForm: React.FC<ExperienceInputFormProps> = ({ initialData, 
                       required
                       value={experience.description}
                       onChange={(e) => updateExperience(index, 'description', e.target.value)}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500"
                       rows={3}
                       placeholder={`${experience.experienceType}での経験について詳しく記入してください...`}
                     />
@@ -200,7 +217,7 @@ const ExperienceInputForm: React.FC<ExperienceInputFormProps> = ({ initialData, 
           </button>
           <button
             type="submit"
-            className="px-8 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors font-medium"
+            className="px-8 py-3 bg-primary-600 text-white rounded-lg hover:bg-primary-700 transition-colors font-medium"
           >
             完了
           </button>
