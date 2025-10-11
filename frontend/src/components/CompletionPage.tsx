@@ -63,6 +63,7 @@ const CompletionPage: React.FC<CompletionPageProps> = ({ data, onBackToStart }) 
           <h4 className="font-medium text-gray-700 mb-2">ユーザー情報</h4>
           <div className="bg-white p-4 rounded border">
             <p><span className="font-medium">名前:</span> {data.userInfo.name}</p>
+            <p><span className="font-medium">メールアドレス:</span> {data.userInfo.email}</p>
             <p><span className="font-medium">役職:</span> {data.userInfo.title}</p>
             <p><span className="font-medium">概要:</span> {data.userInfo.summary}</p>
           </div>
@@ -72,11 +73,20 @@ const CompletionPage: React.FC<CompletionPageProps> = ({ data, onBackToStart }) 
           <h4 className="font-medium text-gray-700 mb-2">スキル情報 ({data.skills.length}件)</h4>
           <div className="bg-white p-4 rounded border space-y-2">
             {data.skills.map((skill, index) => (
-              <div key={index} className="flex justify-between items-center py-2 border-b last:border-b-0">
-                <span className="font-medium">{skill.name}</span>
-                <div className="text-sm text-gray-600">
-                  <span className="mr-4">{skill.category}</span>
-                  <span>習熟度: {skill.level}</span>
+              <div key={index} className="py-2 border-b last:border-b-0">
+                <div className="flex justify-between items-start">
+                  <div>
+                    <span className="font-medium text-gray-800">{skill.name}</span>
+                    <span className="ml-2 text-xs px-2 py-1 bg-gray-100 text-gray-600 rounded">
+                      {skill.category}
+                    </span>
+                  </div>
+                  <div className="text-sm text-gray-600 text-right">
+                    <div>レベル: {skill.level}/5</div>
+                    <div className="text-xs text-gray-500 mt-1">
+                      経験: {skill.years === 0 ? '1年未満' : skill.years === 10 ? '10年以上' : `${skill.years}年`}
+                    </div>
+                  </div>
                 </div>
               </div>
             ))}
@@ -88,13 +98,23 @@ const CompletionPage: React.FC<CompletionPageProps> = ({ data, onBackToStart }) 
           <div className="bg-white p-4 rounded border space-y-2">
             {data.experiences && data.experiences.length > 0 ? (
               data.experiences.map((experience, index) => (
-                <div key={index} className="py-2 border-b last:border-b-0">
-                  <div className="flex items-center gap-2 mb-1">
+                <div key={index} className="py-3 border-b last:border-b-0">
+                  <div className="flex items-center gap-2 mb-2">
                     <span className="inline-block px-2 py-1 bg-blue-100 text-blue-800 text-xs font-medium rounded">
                       {experience.experienceType}
                     </span>
-                    <span className="font-medium">{experience.title}</span>
+                    <span className="font-medium text-gray-800">{experience.title}</span>
                   </div>
+                  {experience.period && (
+                    <p className="text-sm text-gray-600 mb-1">
+                      <span className="font-medium">期間:</span> {experience.period}
+                    </p>
+                  )}
+                  {experience.organization && (
+                    <p className="text-sm text-gray-600 mb-1">
+                      <span className="font-medium">組織:</span> {experience.organization}
+                    </p>
+                  )}
                   <p className="text-sm text-gray-600">{experience.description}</p>
                 </div>
               ))
