@@ -9,7 +9,7 @@ interface SkillInputFormProps {
 
 const SkillInputForm: React.FC<SkillInputFormProps> = ({ initialData, onNext, onBack }) => {
   const [skills, setSkills] = useState<Skill[]>(initialData && initialData.length > 0 ? initialData : [
-    { name: '', category: '', proficiency: 3 }
+    { name: '', category: '', level: 3, years: 0, tags: [] }
   ]);
 
   const [isCapturing, setIsCapturing] = useState(false);
@@ -47,7 +47,7 @@ const SkillInputForm: React.FC<SkillInputFormProps> = ({ initialData, onNext, on
       // OCR API 呼び出し
       const formData = new FormData();
       formData.append('file', new File([blob], 'capture.png', { type: 'image/png' }));
-      const ocrRes = await fetch('http://localhost:5000/api/ocr-code-from-image', {
+      const ocrRes = await fetch('http://localhost:5100/api/ocr-code-from-image', {
         method: 'POST',
         body: formData
       });
@@ -56,7 +56,7 @@ const SkillInputForm: React.FC<SkillInputFormProps> = ({ initialData, onNext, on
       if (!code_text || !String(code_text).trim()) throw new Error('OCRでコードが抽出できませんでした');
 
       // 予測 API 呼び出し
-      const predictRes = await fetch('http://localhost:5000/api/predict-proficiency', {
+      const predictRes = await fetch('http://localhost:5100/api/predict-proficiency', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ code_text })
@@ -66,9 +66,9 @@ const SkillInputForm: React.FC<SkillInputFormProps> = ({ initialData, onNext, on
       if (!language) throw new Error('言語判定に失敗しました');
 
       // 既存スキルに追記（カテゴリ自動設定）
-      const newSkill: Skill = { name: language, category: 'Programming Language', proficiency: Number(proficiency) || 3 };
+      const newSkill: Skill = { name: language, category: 'Programming Language', level: Number(proficiency) || 3, years: 0, tags: [] };
       setSkills(prev => [...prev, newSkill]);
-      alert(`自動入力: ${language} / 熟練度: ${newSkill.proficiency}`);
+      alert(`自動入力: ${language} / 熟練度: ${newSkill.level}`);
     } catch (err) {
       console.error(err);
       alert('キャプチャまたは解析でエラーが発生しました');
@@ -78,7 +78,7 @@ const SkillInputForm: React.FC<SkillInputFormProps> = ({ initialData, onNext, on
   };
 
   const addSkill = () => {
-    setSkills([...skills, { name: '', category: '', proficiency: 3 }]);
+    setSkills([...skills, { name: '', category: '', level: 3, years: 0, tags: [] }]);
   };
 
   const removeSkill = (index: number) => {
@@ -189,8 +189,8 @@ const SkillInputForm: React.FC<SkillInputFormProps> = ({ initialData, onNext, on
                   </label>
                   <select
                     required
-                    value={skill.proficiency}
-                    onChange={(e) => updateSkill(index, 'proficiency', parseInt(e.target.value))}
+                    value={skill.level}
+                    onChange={(e) => updateSkill(index, 'level', parseInt(e.target.value))}
                     className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
                   >
                     <option value={1}>1 - 初心者</option>

@@ -10,7 +10,8 @@ const InformationInputForm: React.FC<InformationInputFormProps> = ({ initialData
   const [userInfo, setUserInfo] = useState<UserInfo>(initialData || {
     name: '',
     title: '',
-    summary: ''
+    summary: '',
+    email: ''
   });
 
   const handleSubmit = (e: React.FormEvent) => {

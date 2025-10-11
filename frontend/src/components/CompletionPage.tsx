@@ -12,7 +12,7 @@ const CompletionPage: React.FC<CompletionPageProps> = ({ data, onBackToStart }) 
   const handleDownload = async () => {
     setIsSubmitting(true);
     try {
-      const response = await fetch('http://localhost:5000/api/generate-skillmap', {
+      const response = await fetch('http://localhost:5100/api/generate-skillmap', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -76,7 +76,7 @@ const CompletionPage: React.FC<CompletionPageProps> = ({ data, onBackToStart }) 
                 <span className="font-medium">{skill.name}</span>
                 <div className="text-sm text-gray-600">
                   <span className="mr-4">{skill.category}</span>
-                  <span>習熟度: {skill.proficiency}</span>
+                  <span>習熟度: {skill.level}</span>
                 </div>
               </div>
             ))}
@@ -93,7 +93,7 @@ const CompletionPage: React.FC<CompletionPageProps> = ({ data, onBackToStart }) 
                     <span className="inline-block px-2 py-1 bg-blue-100 text-blue-800 text-xs font-medium rounded">
                       {experience.experienceType}
                     </span>
-                    <span className="font-medium">{experience.detail}</span>
+                    <span className="font-medium">{experience.title}</span>
                   </div>
                   <p className="text-sm text-gray-600">{experience.description}</p>
                 </div>
