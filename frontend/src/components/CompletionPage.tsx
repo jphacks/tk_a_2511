@@ -1,0 +1,128 @@
+import React, { useState } from 'react';
+import { SkillMapData } from '../types';
+
+interface CompletionPageProps {
+  data: SkillMapData;
+  onBackToStart: () => void;
+}
+
+const CompletionPage: React.FC<CompletionPageProps> = ({ data, onBackToStart }) => {
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const handleDownload = async () => {
+    setIsSubmitting(true);
+    try {
+      const response = await fetch('http://localhost:5000/api/generate-skillmap', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(data),
+      });
+
+      if (!response.ok) {
+        throw new Error('ファイル生成に失敗しました');
+      }
+
+      // ファイルをダウンロード
+      const blob = await response.blob();
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'skill.skillmap';
+      document.body.appendChild(a);
+      a.click();
+      window.URL.revokeObjectURL(url);
+      document.body.removeChild(a);
+
+      alert('スキルマップファイルが生成されました！');
+    } catch (error) {
+      console.error('Error:', error);
+      alert('エラーが発生しました: ' + (error as Error).message);
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  return (
+    <div className="max-w-4xl mx-auto p-6 bg-white rounded-lg shadow-lg">
+      <div className="text-center mb-8">
+        <div className="mb-4">
+          <svg className="mx-auto h-16 w-16 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+        </div>
+        <h2 className="text-3xl font-bold text-gray-800 mb-2">入力完了</h2>
+        <p className="text-gray-600">すべての情報の入力が完了しました。</p>
+      </div>
+
+      <div className="bg-gray-50 p-6 rounded-lg mb-6">
+        <h3 className="text-lg font-semibold text-gray-700 mb-4">入力内容の確認</h3>
+        
+        <div className="mb-4">
+          <h4 className="font-medium text-gray-700 mb-2">ユーザー情報</h4>
+          <div className="bg-white p-4 rounded border">
+            <p><span className="font-medium">名前:</span> {data.userInfo.name}</p>
+            <p><span className="font-medium">役職:</span> {data.userInfo.title}</p>
+            <p><span className="font-medium">概要:</span> {data.userInfo.summary}</p>
+          </div>
+        </div>
+
+        <div className="mb-4">
+          <h4 className="font-medium text-gray-700 mb-2">スキル情報 ({data.skills.length}件)</h4>
+          <div className="bg-white p-4 rounded border space-y-2">
+            {data.skills.map((skill, index) => (
+              <div key={index} className="flex justify-between items-center py-2 border-b last:border-b-0">
+                <span className="font-medium">{skill.name}</span>
+                <div className="text-sm text-gray-600">
+                  <span className="mr-4">{skill.category}</span>
+                  <span>習熟度: {skill.proficiency}</span>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div>
+          <h4 className="font-medium text-gray-700 mb-2">経験情報 ({data.experiences?.length || 0}件)</h4>
+          <div className="bg-white p-4 rounded border space-y-2">
+            {data.experiences && data.experiences.length > 0 ? (
+              data.experiences.map((experience, index) => (
+                <div key={index} className="py-2 border-b last:border-b-0">
+                  <div className="flex items-center gap-2 mb-1">
+                    <span className="inline-block px-2 py-1 bg-blue-100 text-blue-800 text-xs font-medium rounded">
+                      {experience.experienceType}
+                    </span>
+                    <span className="font-medium">{experience.detail}</span>
+                  </div>
+                  <p className="text-sm text-gray-600">{experience.description}</p>
+                </div>
+              ))
+            ) : (
+              <p className="text-gray-500">経験情報は入力されていません</p>
+            )}
+          </div>
+        </div>
+      </div>
+
+      <div className="flex justify-center space-x-4">
+        <button
+          onClick={onBackToStart}
+          className="px-8 py-3 bg-gray-500 text-white rounded-lg hover:bg-gray-600 transition-colors font-medium"
+        >
+          最初に戻る
+        </button>
+        <button
+          onClick={handleDownload}
+          disabled={isSubmitting}
+          className="px-8 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:bg-gray-400 disabled:cursor-not-allowed transition-colors font-medium"
+        >
+          {isSubmitting ? 'ファイル生成中...' : 'スキルマップファイルをダウンロード'}
+        </button>
+      </div>
+    </div>
+  );
+};
+
+export default CompletionPage;
+

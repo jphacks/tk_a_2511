@@ -16,10 +16,17 @@ export interface Project {
   technologiesUsed: string[];
 }
 
+export interface Experience {
+  experienceType: string;
+  detail: string;
+  description: string;
+}
+
 export interface SkillMapData {
   userInfo: UserInfo;
   skills: Skill[];
   projects: Project[];
+  experiences?: Experience[];
 }
 
 export interface SkillInputFormProps {
