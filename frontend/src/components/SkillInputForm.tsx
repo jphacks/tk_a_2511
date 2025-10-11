@@ -1,5 +1,8 @@
 import React, { useState } from 'react';
 import { Skill } from '../types';
+import TagInput from './TagInput';
+import { getRecommendedTagsForSkillCategory } from '../data/tags';
+import { SKILL_OPTIONS, SKILL_CATEGORIES } from '../data/skills';
 
 interface SkillInputFormProps {
   initialData?: Skill[];
@@ -7,39 +10,7 @@ interface SkillInputFormProps {
   onBack: () => void;
 }
 
-// カテゴリごとのスキル選択肢
-const SKILL_OPTIONS: Record<string, string[]> = {
-  'プログラミング言語': [
-    'JavaScript', 'TypeScript', 'Python', 'Java', 'C#', 'C++', 'C', 'Go', 'Rust',
-    'PHP', 'Ruby', 'Swift', 'Kotlin', 'Dart', 'Scala', 'R', 'MATLAB', 'その他'
-  ],
-  'フレームワーク・ライブラリ': [
-    'React', 'Vue.js', 'Angular', 'Next.js', 'Nuxt.js', 'Express.js', 'Nest.js',
-    'Django', 'Flask', 'FastAPI', 'Spring Boot', 'Laravel', 'Ruby on Rails',
-    'ASP.NET', 'jQuery', 'TensorFlow', 'PyTorch', 'その他'
-  ],
-  'ツール・その他': [
-    'Git', 'GitHub', 'GitLab', 'Docker', 'Kubernetes', 'Jenkins', 'CircleCI',
-    'GitHub Actions', 'Webpack', 'Vite', 'Babel', 'ESLint', 'Prettier',
-    'Jira', 'Confluence', 'Figma', 'Photoshop', 'Illustrator', 'その他'
-  ],
-  'クラウド・インフラ': [
-    'AWS', 'Azure', 'Google Cloud', 'Firebase', 'Heroku', 'Vercel', 'Netlify',
-    'Linux', 'Ubuntu', 'CentOS', 'Nginx', 'Apache', 'MySQL', 'PostgreSQL',
-    'MongoDB', 'Redis', 'その他'
-  ],
-  'ソフトスキル': [
-    'チームリーダーシップ', 'プロジェクト管理', 'コミュニケーション', 'プレゼンテーション',
-    'メンタリング', '問題解決能力', '批判的思考', 'アジャイル開発', 'スクラム',
-    'ドキュメント作成', 'その他'
-  ],
-  '言語能力': [
-    '日本語', '英語', '中国語', '韓国語', 'スペイン語', 'フランス語', 'ドイツ語',
-    'イタリア語', 'ポルトガル語', 'ロシア語', 'アラビア語', 'その他'
-  ]
-};
-
-const CATEGORIES = Object.keys(SKILL_OPTIONS);
+const CATEGORIES = SKILL_CATEGORIES;
 
 interface CategorySkills {
   [category: string]: Skill[];
@@ -182,7 +153,7 @@ const SkillInputForm: React.FC<SkillInputFormProps> = ({ initialData, onNext, on
     category: string,
     index: number,
     field: keyof Skill,
-    value: string | number
+    value: string | number | string[]
   ) => {
     setCategorySkills(prev => ({
       ...prev,
@@ -397,6 +368,19 @@ const SkillInputForm: React.FC<SkillInputFormProps> = ({ initialData, onNext, on
                               className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500"
                             />
                           </div>
+                        </div>
+                        
+                        {/* タグ */}
+                        <div className="mt-4">
+                          <label className="block text-sm font-medium text-gray-700 mb-1">
+                            タグ
+                          </label>
+                          <TagInput
+                            tags={skill.tags || []}
+                            suggestions={getRecommendedTagsForSkillCategory(category)}
+                            onChange={(newTags) => updateSkillInCategory(category, index, 'tags', newTags)}
+                            placeholder="関連するタグを追加..."
+                          />
                         </div>
                       </div>
                     ))

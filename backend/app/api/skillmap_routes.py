@@ -20,8 +20,6 @@ def generate_skillmap():
     try:
         # リクエストボディからJSONデータを取得
         data = request.get_json()
-
-        print(data)
         
         if not data:
             logger.warning("Empty JSON data received")
@@ -47,6 +45,48 @@ def generate_skillmap():
     except Exception as e:
         logger.error(f"Unexpected error in generate_skillmap: {str(e)}")
         return jsonify({'error': f'ファイル生成中にエラーが発生しました: {str(e)}'}), 500
+
+
+@skillmap_bp.route('/generate-html-profile', methods=['POST'])
+def generate_html_profile():
+    """
+    HTMLプロフィールファイルを生成するAPI
+    リクエストボディのJSONデータからインタラクティブなHTMLを生成
+    """
+    try:
+        # リクエストボディからJSONデータを取得
+        data = request.get_json()
+        
+        if not data:
+            logger.warning("Empty JSON data received for HTML profile")
+            return jsonify({'error': 'JSONデータが提供されていません'}), 400
+        
+        # SkillMapサービスを使用してHTMLファイルを生成
+        file_buffer = SkillMapService.generate_html_profile(data)
+        
+        # ファイル名を生成（プロフィール名があれば使用）
+        profile_name = data.get('profile', {}).get('name', 'skillmap')
+        # ファイル名に使えない文字を除去
+        safe_name = ''.join(c for c in profile_name if c.isalnum() or c in (' ', '-', '_')).strip()
+        filename = f"{safe_name}_profile.html" if safe_name else "skillmap_profile.html"
+        
+        # レスポンスを作成（ファイルダウンロード用のヘッダーを設定）
+        response = send_file(
+            file_buffer,
+            as_attachment=True,
+            download_name=filename,
+            mimetype='text/html'
+        )
+        
+        logger.info(f"HTML profile generated and sent successfully: {filename}")
+        return response
+        
+    except ValueError as e:
+        logger.warning(f"Validation error in generate_html_profile: {str(e)}")
+        return jsonify({'error': str(e)}), 400
+    except Exception as e:
+        logger.error(f"Unexpected error in generate_html_profile: {str(e)}")
+        return jsonify({'error': f'HTMLプロフィール生成中にエラーが発生しました: {str(e)}'}), 500
 
 
 @skillmap_bp.route('/parse-skillmap', methods=['POST'])
@@ -86,7 +126,6 @@ def get_skillmap_info():
     try:
         data = request.get_json()
 
-        print(data)
         
         if not data:
             return jsonify({'error': 'JSONデータが提供されていません'}), 400

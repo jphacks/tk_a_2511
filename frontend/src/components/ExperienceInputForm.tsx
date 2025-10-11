@@ -1,5 +1,8 @@
 import React, { useState } from 'react';
 import { Experience } from '../types';
+import TagInput from './TagInput';
+import { getRecommendedTagsForExperience, ALL_TAGS } from '../data/tags';
+import { ALL_SKILL_NAMES } from '../data/skills';
 
 interface ExperienceInputFormProps {
   initialData?: Experience[];
@@ -19,11 +22,11 @@ const experienceDetailsMap: { [key: string]: string[] } = {
 
 const ExperienceInputForm: React.FC<ExperienceInputFormProps> = ({ initialData, onNext, onBack }) => {
   const [experiences, setExperiences] = useState<Experience[]>(initialData && initialData.length > 0 ? initialData : [
-    { experienceType: '', title: '', description: '', periodStart: '', periodEnd: '', organization: '', tags: [] }
+    { experienceType: '', title: '', description: '', periodStart: '', periodEnd: '', tags: [] }
   ]);
 
   const addExperience = () => {
-    setExperiences([...experiences, { experienceType: '', title: '', description: '', periodStart: '', periodEnd: '', organization: '', tags: [] }]);
+    setExperiences([...experiences, { experienceType: '', title: '', description: '', periodStart: '', periodEnd: '', tags: [] }]);
   };
 
   const removeExperience = (index: number) => {
@@ -32,12 +35,12 @@ const ExperienceInputForm: React.FC<ExperienceInputFormProps> = ({ initialData, 
     }
   };
 
-  const updateExperience = (index: number, field: keyof Experience, value: string) => {
+  const updateExperience = (index: number, field: keyof Experience, value: string | string[]) => {
     const updatedExperiences = experiences.map((exp, i) => {
       if (i === index) {
         // 経験の種類が変更されたら、タイトルをリセット
         if (field === 'experienceType') {
-          return { ...exp, [field]: value, title: '' };
+          return { ...exp, [field]: value as string, title: '' };
         }
         return { ...exp, [field]: value };
       }
@@ -171,7 +174,7 @@ const ExperienceInputForm: React.FC<ExperienceInputFormProps> = ({ initialData, 
                 )}
 
                 {/* 4. 組織名 */}
-                {experience.experienceType && experience.title && (
+                {/* {experience.experienceType && experience.title && (
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-1">
                       組織名
@@ -184,7 +187,7 @@ const ExperienceInputForm: React.FC<ExperienceInputFormProps> = ({ initialData, 
                       placeholder="所属組織や大学名など"
                     />
                   </div>
-                )}
+                )} */}
 
                 {/* 5. 概要 */}
                 {experience.experienceType && experience.title && (
@@ -200,6 +203,28 @@ const ExperienceInputForm: React.FC<ExperienceInputFormProps> = ({ initialData, 
                       rows={3}
                       placeholder={`${experience.experienceType}での経験について詳しく記入してください...`}
                     />
+                  </div>
+                )}
+
+                {/* 6. タグ */}
+                {experience.experienceType && experience.title && (
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                      関連タグ
+                    </label>
+                    <TagInput
+                      tags={experience.tags || []}
+                      suggestions={
+                        experience.experienceType 
+                          ? getRecommendedTagsForExperience(experience.experienceType, ALL_SKILL_NAMES)
+                          : [...ALL_SKILL_NAMES, ...ALL_TAGS].sort()
+                      }
+                      onChange={(newTags) => updateExperience(index, 'tags', newTags)}
+                      placeholder="使用した技術やスキルを追加..."
+                    />
+                    <p className="mt-1 text-xs text-gray-500">
+                      スキル名（Python, React など）や関連タグを追加すると、生成されるHTMLで自動的に紐付けられます
+                    </p>
                   </div>
                 )}
               </div>
