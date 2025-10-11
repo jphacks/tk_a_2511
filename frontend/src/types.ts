@@ -17,7 +17,8 @@ export interface Experience {
   experienceType: string;
   title: string;
   description: string;
-  period: string;
+  periodStart: string;
+  periodEnd: string;
   organization: string;
   tags: string[];
 }
