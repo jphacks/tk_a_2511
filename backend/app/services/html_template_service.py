@@ -630,11 +630,12 @@ class HTMLTemplateService:
           <h3 style="margin-bottom: 15px; color: #2020ae;">カテゴリで絞り込み</h3>
           <div class="filter-buttons">
             <button class="filter-btn active" onclick="filterSkills('all')">すべて</button>
-            <button class="filter-btn" onclick="filterSkills('programming')">プログラミング言語</button>
-            <button class="filter-btn" onclick="filterSkills('framework')">フレームワーク</button>
-            <button class="filter-btn" onclick="filterSkills('cloud')">クラウド・インフラ</button>
-            <button class="filter-btn" onclick="filterSkills('soft')">ソフトスキル</button>
-            <button class="filter-btn" onclick="filterSkills('language')">言語能力</button>
+            <button class="filter-btn" onclick="filterSkills('プログラミング言語')">プログラミング言語</button>
+            <button class="filter-btn" onclick="filterSkills('フレームワーク・ライブラリ')">フレームワーク・ライブラリ</button>
+            <button class="filter-btn" onclick="filterSkills('ツール・その他')">ツール・その他</button>
+            <button class="filter-btn" onclick="filterSkills('クラウド・インフラ')">クラウド・インフラ</button>
+            <button class="filter-btn" onclick="filterSkills('ソフトスキル')">ソフトスキル</button>
+            <button class="filter-btn" onclick="filterSkills('言語能力')">言語能力</button>
           </div>
         </div>
         
@@ -671,11 +672,12 @@ class HTMLTemplateService:
   <script>
     // カテゴリ定義（固定）
     const SKILL_CATEGORIES = [
-      {{ id: 'programming', name: 'プログラミング言語', color: '#3B82F6' }},
-      {{ id: 'framework', name: 'フレームワーク', color: '#8B5CF6' }},
-      {{ id: 'cloud', name: 'クラウド・インフラ', color: '#10B981' }},
-      {{ id: 'soft', name: 'ソフトスキル', color: '#F59E0B' }},
-      {{ id: 'language', name: '言語能力', color: '#EC4899' }}
+      {{ id: 'プログラミング言語', name: 'プログラミング言語', color: '#3B82F6' }},
+      {{ id: 'フレームワーク・ライブラリ', name: 'フレームワーク・ライブラリ', color: '#8B5CF6' }},
+      {{ id: 'ツール・その他', name: 'ツール・その他', color: '#F59E0B' }},
+      {{ id: 'クラウド・インフラ', name: 'クラウド・インフラ', color: '#10B981' }},
+      {{ id: 'ソフトスキル', name: 'ソフトスキル', color: '#EC4899' }},
+      {{ id: '言語能力', name: '言語能力', color: '#06B6D4' }}
     ];
     
     // データ定義（フロントエンドから送信されるJSON形式）
@@ -863,17 +865,27 @@ class HTMLTemplateService:
       animate();
     }}
     
-    // トップスキルを表示
+    // トップスキルを表示（概要タブ用 - 主要カテゴリのみ表示）
     function renderTopSkills() {{
       const container = document.getElementById('top-skills');
       container.innerHTML = '';
       
-      // レベルの高いスキルをカテゴリ別に取得
-      SKILL_CATEGORIES.forEach(category => {{
+      // 概要タブで表示する主要カテゴリを限定（最大3つ）
+      const topCategories = [
+        'プログラミング言語',
+        'フレームワーク・ライブラリ', 
+        '言語能力'
+      ];
+      
+      // 各カテゴリでスキルがあるもののみ表示
+      topCategories.forEach(categoryId => {{
+        const category = SKILL_CATEGORIES.find(cat => cat.id === categoryId);
+        if (!category) return;
+        
         const categorySkills = skillMapData.skills
           .filter(s => s.category === category.id)
           .sort((a, b) => b.level - a.level)
-          .slice(0, 3); // 上位3つまで
+          .slice(0, 2); // 各カテゴリ最大2つまで
         
         if (categorySkills.length === 0) return;
         
@@ -881,11 +893,12 @@ class HTMLTemplateService:
         categoryDiv.className = 'skill-category';
         
         const icon = {{
-          'programming': '💻',
-          'framework': '🎨',
-          'cloud': '☁️',
-          'soft': '🤝',
-          'language': '🌐'
+          'プログラミング言語': '💻',
+          'フレームワーク・ライブラリ': '🎨',
+          'ツール・その他': '🔧',
+          'クラウド・インフラ': '☁️',
+          'ソフトスキル': '🤝',
+          '言語能力': '🌐'
         }}[category.id] || '📦';
         
         categoryDiv.innerHTML = `
@@ -894,7 +907,7 @@ class HTMLTemplateService:
             <div class="skill-item" onclick="showSkillDetail('${{skill.name}}')">
               <div class="skill-item-header">
                 <span class="skill-name">${{skill.name}}</span>
-                <span class="skill-level">${{'★'.repeat(skill.level)}}{{'☆'.repeat(5 - skill.level)}}</span>
+                <span class="skill-level">${{'★'.repeat(skill.level) + '☆'.repeat(5 - skill.level)}}</span>
               </div>
               <div class="skill-years">${{skill.years}}年の経験</div>
               ${{skill.tags && skill.tags.length > 0 ? `
@@ -908,6 +921,56 @@ class HTMLTemplateService:
         
         container.appendChild(categoryDiv);
       }});
+      
+      // もしメインカテゴリにスキルがない場合は、他のカテゴリから補完
+      if (container.children.length < 2) {{
+        const remainingCategories = SKILL_CATEGORIES.filter(cat => 
+          !topCategories.includes(cat.id)
+        );
+        
+        remainingCategories.forEach(category => {{
+          if (container.children.length >= 3) return; // 最大3カテゴリまで
+          
+          const categorySkills = skillMapData.skills
+            .filter(s => s.category === category.id)
+            .sort((a, b) => b.level - a.level)
+            .slice(0, 2);
+          
+          if (categorySkills.length === 0) return;
+          
+          const categoryDiv = document.createElement('div');
+          categoryDiv.className = 'skill-category';
+          
+          const icon = {{
+            'プログラミング言語': '💻',
+            'フレームワーク・ライブラリ': '🎨',
+            'ツール・その他': '🔧',
+            'クラウド・インフラ': '☁️',
+            'ソフトスキル': '🤝',
+            '言語能力': '🌐'
+          }}[category.id] || '📦';
+          
+          categoryDiv.innerHTML = `
+            <h3>${{icon}} ${{category.name}}</h3>
+            ${{categorySkills.map(skill => `
+              <div class="skill-item" onclick="showSkillDetail('${{skill.name}}')">
+                <div class="skill-item-header">
+                  <span class="skill-name">${{skill.name}}</span>
+                  <span class="skill-level">${{'★'.repeat(skill.level) + '☆'.repeat(5 - skill.level)}}</span>
+                </div>
+                <div class="skill-years">${{skill.years}}年の経験</div>
+                ${{skill.tags && skill.tags.length > 0 ? `
+                  <div class="skill-tags">
+                    ${{skill.tags.map(tag => `<span class="tag">${{tag}}</span>`).join('')}}
+                  </div>
+                ` : ''}}
+              </div>
+            `).join('')}}
+          `;
+          
+          container.appendChild(categoryDiv);
+        }});
+      }}
     }}
     
     // すべてのスキルを表示
@@ -925,11 +988,12 @@ class HTMLTemplateService:
         categoryDiv.dataset.category = category.id;
         
         const icon = {{
-          'programming': '💻',
-          'framework': '🎨',
-          'cloud': '☁️',
-          'soft': '🤝',
-          'language': '🌐'
+          'プログラミング言語': '💻',
+          'フレームワーク・ライブラリ': '🎨',
+          'ツール・その他': '🔧',
+          'クラウド・インフラ': '☁️',
+          'ソフトスキル': '🤝',
+          '言語能力': '🌐'
         }}[category.id] || '📦';
         
         categoryDiv.innerHTML = `
@@ -938,7 +1002,7 @@ class HTMLTemplateService:
             <div class="skill-item" onclick="showSkillDetail('${{skill.name}}')">
               <div class="skill-item-header">
                 <span class="skill-name">${{skill.name}}</span>
-                <span class="skill-level">${{'★'.repeat(skill.level)}}{{'☆'.repeat(5 - skill.level)}}</span>
+                <span class="skill-level">${{'★'.repeat(skill.level) + '☆'.repeat(5 - skill.level)}}</span>
               </div>
               <div class="skill-years">${{skill.years}}年の経験</div>
               ${{skill.tags && skill.tags.length > 0 ? `
@@ -965,10 +1029,10 @@ class HTMLTemplateService:
         
         expDiv.innerHTML = `
           <div class="experience-header">
-            <div class="experience-title">${{exp.title}}</div>
+            <div class="experience-title">${{exp.experienceType}}</div>
             <div class="experience-period">${{exp.period}}</div>
           </div>
-          <div class="experience-organization">${{exp.organization}}</div>
+          <div class="experience-organization">${{exp.title}}</div>
           <div class="experience-description">
             ${{exp.description}}
           </div>
@@ -1025,7 +1089,7 @@ class HTMLTemplateService:
         <div style="display: flex; align-items: center; gap: 20px; margin-bottom: 20px;">
           <div>
             <div style="color: #ffc107; font-size: 24px; margin-bottom: 5px;">
-              ${{ '★'.repeat(skill.level) }}${{ '☆'.repeat(5 - skill.level) }}
+              ${{ '★'.repeat(skill.level) + '☆'.repeat(5 - skill.level) }}
             </div>
             <div style="color: #666;">レベル ${{skill.level}}/5</div>
           </div>
@@ -1055,7 +1119,7 @@ class HTMLTemplateService:
                     ${{exp.period}}
                   </div>
                 </div>
-                <div style="font-size: 14px; color: #2020ae; margin-bottom: 8px;">${{exp.organization}}</div>
+                <div style="font-size: 14px; color: #2020ae; margin-bottom: 8px;">${{exp.experienceType}}</div>
                 <div style="font-size: 14px; color: #666; line-height: 1.6;">${{exp.description}}</div>
               </div>
             `).join('')}}
@@ -1094,14 +1158,24 @@ class HTMLTemplateService:
     
     // 初期化
     document.addEventListener('DOMContentLoaded', function() {{
-      // レーダーチャートを描画
-      drawRadarChart();
-      
-      // トップスキルを表示
-      renderTopSkills();
-      
-      // 経験タイムラインを初期描画（印刷用）
-      renderExperiences();
+      try {{
+        console.log('SkillMap data:', skillMapData);
+        console.log('Skills:', skillMapData.skills);
+        console.log('Experiences:', skillMapData.experiences);
+        
+        // レーダーチャートを描画
+        drawRadarChart();
+        
+        // トップスキルを表示
+        renderTopSkills();
+        
+        // 経験タイムラインを初期描画（印刷用）
+        renderExperiences();
+        
+        console.log('Initial rendering completed');
+      }} catch (error) {{
+        console.error('Error during initialization:', error);
+      }}
       
       // 印刷用にすべてのタブを表示
       window.addEventListener('beforeprint', function() {{

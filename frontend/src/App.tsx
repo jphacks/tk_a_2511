@@ -61,7 +61,7 @@ function App() {
               <div className="flex items-center space-x-2">
                 <span className={`px-3 py-1 rounded-full text-xs font-medium ${
                   currentState === 'informationInput' ? 'bg-background-lighter text-primary-700 border border-primary-200' : 
-                  userInfo.name ? 'bg-secondary-500 text-white' : 'bg-primary-800 bg-opacity-50 text-primary-100'
+                  profile.name ? 'bg-secondary-500 text-white' : 'bg-primary-800 bg-opacity-50 text-primary-100'
                 }`}>
                   1. ユーザー情報
                 </span>
