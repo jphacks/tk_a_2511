@@ -214,7 +214,7 @@ const SkillInputForm: React.FC<SkillInputFormProps> = ({ initialData, onNext, on
   };
 
   return (
-    <div className="max-w-6xl mx-auto p-6 bg-white rounded-lg shadow-lg">
+    <div className="max-w-6xl mx-auto p-6 bg-background-light rounded-lg shadow-lg">
       <div className="mb-6">
         <h2 className="text-2xl font-bold text-gray-800">スキル情報入力</h2>
         <p className="text-sm text-gray-600 mt-2">ステップ 2 / 3</p>
@@ -227,16 +227,15 @@ const SkillInputForm: React.FC<SkillInputFormProps> = ({ initialData, onNext, on
           const isExpanded = expandedCategories.has(category);
           
           return (
-            <div key={category} className="bg-gray-50 rounded-lg border border-gray-200">
+            <div key={category} className="bg-background-lighter rounded-lg border border-gray-200">
               {/* カテゴリヘッダー */}
               <div
-                className="flex justify-between items-center p-4 cursor-pointer hover:bg-gray-100 transition-colors"
-                onClick={() => toggleCategory(category)}
+                className="flex justify-between items-center p-4"
               >
                 <div className="flex items-center space-x-3">
                   <span className="text-lg font-semibold text-gray-700">{category}</span>
                   {skills.length > 0 && (
-                    <span className="px-2 py-1 bg-blue-500 text-white text-xs rounded-full">
+                    <span className="px-2 py-1 bg-primary-500 text-white text-xs rounded-full">
                       {skills.length}
                     </span>
                   )}
@@ -253,7 +252,7 @@ const SkillInputForm: React.FC<SkillInputFormProps> = ({ initialData, onNext, on
                             captureAndAutoFill();
                           }}
                           disabled={isCapturing}
-                          className="px-3 py-1 bg-purple-600 text-white text-sm rounded-md hover:bg-purple-700 disabled:bg-gray-400 transition-colors flex items-center space-x-1"
+                          className="px-3 py-1 bg-accent-500 text-white text-sm rounded-md hover:bg-accent-600 disabled:bg-gray-400 transition-colors flex items-center space-x-1"
                         >
                           <span>📸</span>
                           <span>{isCapturing ? '解析中...' : 'キャプチャ'}</span>
@@ -280,20 +279,29 @@ const SkillInputForm: React.FC<SkillInputFormProps> = ({ initialData, onNext, on
                       e.stopPropagation();
                       addSkillToCategory(category);
                     }}
-                    className="px-3 py-1 bg-blue-500 text-white text-sm rounded-md hover:bg-blue-600 transition-colors"
+                    className="px-3 py-1 bg-secondary-600 text-white text-sm rounded-md hover:bg-secondary-700 transition-colors"
                   >
                     + 追加
                   </button>
-                  <svg
-                    className={`w-5 h-5 text-gray-500 transition-transform ${
-                      isExpanded ? 'transform rotate-180' : ''
-                    }`}
-                    fill="none"
-                    stroke="currentColor"
-                    viewBox="0 0 24 24"
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      toggleCategory(category);
+                    }}
+                    className="w-6 h-6 text-gray-600 rounded-full hover:bg-gray-200 transition-colors flex items-center justify-center"
                   >
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-                  </svg>
+                    <svg
+                      className={`w-5 h-5 text-gray-500 transition-transform ${
+                        isExpanded ? 'transform rotate-180' : ''
+                      }`}
+                      fill="none"
+                      stroke="currentColor"
+                      viewBox="0 0 24 24"
+                      >
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
+                    </svg>
+                  </button>
                 </div>
               </div>
 
@@ -306,7 +314,7 @@ const SkillInputForm: React.FC<SkillInputFormProps> = ({ initialData, onNext, on
                     </p>
                   ) : (
                     skills.map((skill, index) => (
-                      <div key={index} className="bg-white p-4 rounded-md border border-gray-200">
+                      <div key={index} className="bg-background-lighter p-4 rounded-md border border-gray-200">
                         <div className="flex justify-between items-center mb-3">
                           <span className="text-sm font-medium text-gray-600">
                             スキル {index + 1}
@@ -314,7 +322,7 @@ const SkillInputForm: React.FC<SkillInputFormProps> = ({ initialData, onNext, on
                           <button
                             type="button"
                             onClick={() => removeSkillFromCategory(category, index)}
-                            className="text-red-500 hover:text-red-700 text-sm font-medium"
+                            className="text-gray-500 hover:text-gray-700 text-sm font-medium"
                           >
                             削除
                           </button>
@@ -330,7 +338,7 @@ const SkillInputForm: React.FC<SkillInputFormProps> = ({ initialData, onNext, on
                               required
                               value={skill.name}
                               onChange={(e) => updateSkillInCategory(category, index, 'name', e.target.value)}
-                              className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                              className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500"
                             >
                               <option value="">選択してください</option>
                               {SKILL_OPTIONS[category].map(option => (
@@ -348,7 +356,7 @@ const SkillInputForm: React.FC<SkillInputFormProps> = ({ initialData, onNext, on
                               required
                               value={skill.level}
                               onChange={(e) => updateSkillInCategory(category, index, 'level', parseInt(e.target.value))}
-                              className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                              className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500"
                             >
                               <option value={1}>1 - 初心者</option>
                               <option value={2}>2 - 初級</option>
@@ -366,7 +374,7 @@ const SkillInputForm: React.FC<SkillInputFormProps> = ({ initialData, onNext, on
                             <select
                               value={skill.years || 1}
                               onChange={(e) => updateSkillInCategory(category, index, 'years', parseInt(e.target.value))}
-                              className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                              className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500"
                             >
                               <option value={0}>1年未満</option>
                               <option value={1}>1年</option>
@@ -401,7 +409,7 @@ const SkillInputForm: React.FC<SkillInputFormProps> = ({ initialData, onNext, on
           </button>
           <button
             type="submit"
-            className="px-8 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors font-medium"
+            className="px-8 py-3 bg-primary-600 text-white rounded-lg hover:bg-primary-700 transition-colors font-medium"
           >
             次へ
           </button>
