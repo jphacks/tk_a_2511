@@ -7,6 +7,7 @@ from PIL import Image
 import pytesseract
 from dotenv import load_dotenv
 from openai import OpenAI
+from skillmap_options import SKILLMAP_OPTIONS
 
 load_dotenv()
 
@@ -165,6 +166,11 @@ def predict_proficiency():
         return jsonify({ 'language': language, 'proficiency': proficiency })
     except Exception as e:
         return jsonify({'error': f'予測処理中にエラーが発生しました: {str(e)}'}), 500
+
+@app.route('/api/skillmap-options', methods=['GET'])
+def get_skillmap_options():
+    """Return canonical dropdown metadata used by the skillmap UI."""
+    return jsonify(SKILLMAP_OPTIONS)
 
 if __name__ == '__main__':
     app.run(debug=True, host='0.0.0.0', port=5000)
