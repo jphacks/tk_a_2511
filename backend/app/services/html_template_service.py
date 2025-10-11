@@ -78,6 +78,16 @@ class HTMLTemplateService:
         if not isinstance(experiences, list):
             raise ValueError('経験情報は配列形式である必要があります')
         
+        # 経験の期間フィールドの検証（警告のみ、エラーにはしない）
+        for idx, exp in enumerate(experiences):
+            if isinstance(exp, dict):
+                # 新形式（periodStart, periodEnd）と旧形式（period）の両方をサポート
+                has_new_format = 'periodStart' in exp or 'periodEnd' in exp
+                has_old_format = 'period' in exp
+                
+                if not has_new_format and not has_old_format:
+                    logger.warning(f"Experience {idx} has no period information")
+        
         logger.info("User data validation passed")
     
     @staticmethod
@@ -1018,19 +1028,41 @@ class HTMLTemplateService:
       }});
     }}
     
-    // 経験タイムラインを表示
+    // 経験タイムラインを表示（時系列順）
     function renderExperiences() {{
       const container = document.getElementById('experience-timeline');
       container.innerHTML = '';
       
-      skillMapData.experiences.forEach(exp => {{
+      // 経験を時系列順（新しい順）にソート
+      const sortedExperiences = [...skillMapData.experiences].sort((a, b) => {{
+        // periodStartを比較（降順 - 新しい順）
+        const dateA = a.periodStart || '0000-00';
+        const dateB = b.periodStart || '0000-00';
+        return dateA.localeCompare(dateB);
+      }});
+      
+      sortedExperiences.forEach(exp => {{
         const expDiv = document.createElement('div');
         expDiv.className = 'experience-item';
+        
+        // 期間のフォーマット処理
+        let periodDisplay = '';
+        if (exp.periodStart && exp.periodEnd) {{
+          // 両方ある場合
+          const start = formatPeriod(exp.periodStart);
+          const end = exp.periodEnd === 'present' ? '現在' : formatPeriod(exp.periodEnd);
+          periodDisplay = `${{start}} - ${{end}}`;
+        }} else if (exp.periodStart) {{
+          // 開始日のみ
+          periodDisplay = formatPeriod(exp.periodStart);
+        }} else {{
+          periodDisplay = '期間未設定';
+        }}
         
         expDiv.innerHTML = `
           <div class="experience-header">
             <div class="experience-title">${{exp.experienceType}}</div>
-            <div class="experience-period">${{exp.period}}</div>
+            <div class="experience-period">${{periodDisplay}}</div>
           </div>
           <div class="experience-organization">${{exp.title}}</div>
           <div class="experience-description">
@@ -1045,6 +1077,13 @@ class HTMLTemplateService:
         
         container.appendChild(expDiv);
       }});
+    }}
+    
+    // 期間フォーマット関数（YYYY-MM -> YYYY/MM形式）
+    function formatPeriod(period) {{
+      if (!period) return '';
+      // YYYY-MM形式をYYYY/MM形式に変換
+      return period.replace('-', '/');
     }}
     
     // スキルでフィルタリング
@@ -1111,18 +1150,30 @@ class HTMLTemplateService:
         ${{relatedExperiences.length > 0 ? `
           <div style="margin-bottom: 20px;">
             <h4 style="color: #333; margin-bottom: 10px;">関連する経験</h4>
-            ${{relatedExperiences.map(exp => `
-              <div style="background: #f8f9fa; padding: 15px; border-radius: 10px; margin-bottom: 12px; border-left: 4px solid #2020ae;">
-                <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px; flex-wrap: wrap; gap: 10px;">
-                  <div style="font-weight: 600; color: #333;">${{exp.title}}</div>
-                  <div style="background: #2020ae; color: white; padding: 4px 12px; border-radius: 15px; font-size: 12px;">
-                    ${{exp.period}}
+            ${{relatedExperiences.map(exp => {{
+              // 期間のフォーマット
+              let periodDisplay = '';
+              if (exp.periodStart && exp.periodEnd) {{
+                const start = formatPeriod(exp.periodStart);
+                const end = exp.periodEnd === 'present' ? '現在' : formatPeriod(exp.periodEnd);
+                periodDisplay = `${{start}} - ${{end}}`;
+              }} else if (exp.periodStart) {{
+                periodDisplay = formatPeriod(exp.periodStart);
+              }}
+              
+              return `
+                <div style="background: #f8f9fa; padding: 15px; border-radius: 10px; margin-bottom: 12px; border-left: 4px solid #2020ae;">
+                  <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px; flex-wrap: wrap; gap: 10px;">
+                    <div style="font-weight: 600; color: #333;">${{exp.title}}</div>
+                    <div style="background: #2020ae; color: white; padding: 4px 12px; border-radius: 15px; font-size: 12px;">
+                      ${{periodDisplay}}
+                    </div>
                   </div>
+                  <div style="font-size: 14px; color: #2020ae; margin-bottom: 8px;">${{exp.experienceType}}</div>
+                  <div style="font-size: 14px; color: #666; line-height: 1.6;">${{exp.description}}</div>
                 </div>
-                <div style="font-size: 14px; color: #2020ae; margin-bottom: 8px;">${{exp.experienceType}}</div>
-                <div style="font-size: 14px; color: #666; line-height: 1.6;">${{exp.description}}</div>
-              </div>
-            `).join('')}}
+              `;
+            }}).join('')}}
           </div>
         ` : ''}}
         
@@ -1162,6 +1213,14 @@ class HTMLTemplateService:
         console.log('SkillMap data:', skillMapData);
         console.log('Skills:', skillMapData.skills);
         console.log('Experiences:', skillMapData.experiences);
+        
+        // 経験の期間情報をログ出力
+        if (skillMapData.experiences && skillMapData.experiences.length > 0) {{
+          console.log('Experience periods:');
+          skillMapData.experiences.forEach((exp, idx) => {{
+            console.log(`  [${{idx}}] ${{exp.title}}: ${{exp.periodStart}} - ${{exp.periodEnd}}`);
+          }});
+        }}
         
         // レーダーチャートを描画
         drawRadarChart();
