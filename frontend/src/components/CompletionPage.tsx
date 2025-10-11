@@ -12,7 +12,7 @@ const CompletionPage: React.FC<CompletionPageProps> = ({ data, onBackToStart }) 
   const handleDownload = async () => {
     setIsSubmitting(true);
     try {
-      const response = await fetch('http://localhost:5100/api/generate-skillmap', {
+      const response = await fetch('http://localhost:5100/api/generate-html-profile', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -29,13 +29,13 @@ const CompletionPage: React.FC<CompletionPageProps> = ({ data, onBackToStart }) 
       const url = window.URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
-      a.download = 'skill.skillmap';
+      a.download = 'skill.html';
       document.body.appendChild(a);
       a.click();
       window.URL.revokeObjectURL(url);
       document.body.removeChild(a);
 
-      alert('スキルマップファイルが生成されました！');
+      alert('HTMLプロフィールファイルが生成されました！');
     } catch (error) {
       console.error('Error:', error);
       alert('エラーが発生しました: ' + (error as Error).message);
@@ -62,10 +62,10 @@ const CompletionPage: React.FC<CompletionPageProps> = ({ data, onBackToStart }) 
         <div className="mb-4">
           <h4 className="font-medium text-gray-700 mb-2">ユーザー情報</h4>
           <div className="bg-white p-4 rounded border">
-            <p><span className="font-medium">名前:</span> {data.userInfo.name}</p>
-            <p><span className="font-medium">メールアドレス:</span> {data.userInfo.email}</p>
-            <p><span className="font-medium">役職:</span> {data.userInfo.title}</p>
-            <p><span className="font-medium">概要:</span> {data.userInfo.summary}</p>
+            <p><span className="font-medium">名前:</span> {data.profile.name}</p>
+            <p><span className="font-medium">メールアドレス:</span> {data.profile.email}</p>
+            <p><span className="font-medium">役職:</span> {data.profile.title}</p>
+            <p><span className="font-medium">概要:</span> {data.profile.summary}</p>
           </div>
         </div>
 
@@ -110,11 +110,11 @@ const CompletionPage: React.FC<CompletionPageProps> = ({ data, onBackToStart }) 
                       <span className="font-medium">期間:</span> {experience.period}
                     </p>
                   )}
-                  {experience.organization && (
+                  {/* {experience.organization && (
                     <p className="text-sm text-gray-600 mb-1">
                       <span className="font-medium">組織:</span> {experience.organization}
                     </p>
-                  )}
+                  )} */}
                   <p className="text-sm text-gray-600">{experience.description}</p>
                 </div>
               ))
@@ -137,7 +137,7 @@ const CompletionPage: React.FC<CompletionPageProps> = ({ data, onBackToStart }) 
           disabled={isSubmitting}
           className="px-8 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:bg-gray-400 disabled:cursor-not-allowed transition-colors font-medium"
         >
-          {isSubmitting ? 'ファイル生成中...' : 'スキルマップファイルをダウンロード'}
+          {isSubmitting ? 'ファイル生成中...' : 'HTMLプロフィールファイルをダウンロード'}
         </button>
       </div>
     </div>

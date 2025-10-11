@@ -1,4 +1,4 @@
-export interface UserInfo {
+export interface Profile {
   name: string;
   title: string;
   summary: string;
@@ -18,12 +18,11 @@ export interface Experience {
   title: string;
   description: string;
   period: string;
-  organization: string;
   tags: string[];
 }
 
 export interface SkillMapData {
-  userInfo: UserInfo;
+  profile: Profile;
   skills: Skill[];
   experiences: Experience[];
 }
