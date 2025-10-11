@@ -6,6 +6,7 @@ import io
 import logging
 from typing import Dict, Any, BinaryIO
 from werkzeug.datastructures import FileStorage
+from app.services.html_template_service import HTMLTemplateService
 
 logger = logging.getLogger(__name__)
 
@@ -46,6 +47,43 @@ class SkillMapService:
         except Exception as e:
             logger.error(f"SkillMap file generation failed: {str(e)}")
             raise Exception(f'SkillMapファイル生成中にエラーが発生しました: {str(e)}')
+    
+    @staticmethod
+    def generate_html_profile(data: Dict[str, Any]) -> io.BytesIO:
+        """
+        辞書データからHTMLプロフィールファイルを生成
+        
+        Args:
+            data: ユーザーのスキル・経験データ
+        
+        Returns:
+            生成されたHTMLファイルのBytesIOオブジェクト
+        
+        Raises:
+            ValueError: データが無効な場合
+            Exception: ファイル生成でエラーが発生した場合
+        """
+        if not data:
+            raise ValueError('ユーザーデータが提供されていません')
+        
+        try:
+            # HTMLテンプレートサービスを使用してHTMLを生成
+            html_content = HTMLTemplateService.generate_skill_profile_html(data)
+            
+            # メモリ上でファイルを作成
+            file_buffer = io.BytesIO()
+            file_buffer.write(html_content.encode('utf-8'))
+            file_buffer.seek(0)
+            
+            logger.info(f"HTML profile generated successfully. Size: {len(html_content)} bytes")
+            return file_buffer
+            
+        except ValueError as e:
+            logger.warning(f"Validation error in HTML profile generation: {str(e)}")
+            raise
+        except Exception as e:
+            logger.error(f"HTML profile generation failed: {str(e)}")
+            raise Exception(f'HTMLプロフィール生成中にエラーが発生しました: {str(e)}')
     
     @staticmethod
     def parse_skillmap_file(file: FileStorage) -> Dict[str, Any]:
@@ -134,11 +172,14 @@ class SkillMapService:
                 logger.warning("SkillMap data is not a dictionary")
                 return False
             
-            # 必要に応じて、ここでSkillMapの具体的な構造を検証
-            # 例: 必須フィールドの存在確認など
-            
-            logger.info("SkillMap data validation passed")
-            return True
+            # HTMLテンプレート用の検証も実行
+            try:
+                HTMLTemplateService._validate_user_data(data)
+                logger.info("SkillMap data validation passed (including HTML template validation)")
+                return True
+            except ValueError as e:
+                logger.warning(f"HTML template validation failed: {str(e)}")
+                return False
             
         except Exception as e:
             logger.error(f"SkillMap data validation failed: {str(e)}")
@@ -158,12 +199,27 @@ class SkillMapService:
         try:
             json_string = json.dumps(data, ensure_ascii=False, indent=2)
             
+            # 基本情報
             info = {
-                'size_bytes': len(json_string.encode('utf-8')),
-                'size_kb': round(len(json_string.encode('utf-8')) / 1024, 2),
+                'json_size_bytes': len(json_string.encode('utf-8')),
+                'json_size_kb': round(len(json_string.encode('utf-8')) / 1024, 2),
                 'keys_count': len(data) if isinstance(data, dict) else 0,
-                'json_formatted': True
+                'json_formatted': True,
+                'html_supported': False
             }
+            
+            # HTMLテンプレート対応チェック
+            try:
+                HTMLTemplateService._validate_user_data(data)
+                info['html_supported'] = True
+                
+                # HTMLサイズも計算
+                html_content = HTMLTemplateService.generate_skill_profile_html(data)
+                info['html_size_bytes'] = len(html_content.encode('utf-8'))
+                info['html_size_kb'] = round(len(html_content.encode('utf-8')) / 1024, 2)
+                
+            except Exception as e:
+                info['html_error'] = str(e)
             
             logger.info(f"File info generated: {info}")
             return info

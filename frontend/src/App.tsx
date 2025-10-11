@@ -3,18 +3,18 @@ import InformationInputForm from './components/InformationInputFrom';
 import SkillInputForm from './components/SkillInputForm';
 import ExperienceInputForm from './components/ExperienceInputForm';
 import CompletionPage from './components/CompletionPage';
-import { SkillMapData, UserInfo, Skill, Experience } from './types';
+import { SkillMapData, Profile, Skill, Experience } from './types';
 
 type AppState = 'informationInput' | 'skillInput' | 'experienceInput' | 'completion';
 
 function App() {
   const [currentState, setCurrentState] = useState<AppState>('informationInput');
-  const [userInfo, setUserInfo] = useState<UserInfo>({ name: '', title: '', summary: '', email: '' });
+  const [profile, setProfile] = useState<Profile>({ name: '', title: '', summary: '', email: '' });
   const [skills, setSkills] = useState<Skill[]>([]);
   const [experiences, setExperiences] = useState<Experience[]>([]);
 
-  const handleInformationNext = (data: UserInfo) => {
-    setUserInfo(data);
+  const handleInformationNext = (data: Profile) => {
+    setProfile(data);
     setCurrentState('skillInput');
   };
 
@@ -38,13 +38,13 @@ function App() {
 
   const handleBackToStart = () => {
     setCurrentState('informationInput');
-    setUserInfo({ name: '', title: '', summary: '', email: '' });
+    setProfile({ name: '', title: '', summary: '', email: '' });
     setSkills([]);
     setExperiences([]);
   };
 
   const getCompleteData = (): SkillMapData => ({
-    userInfo,
+    profile,
     skills,
     experiences
   });
@@ -86,7 +86,7 @@ function App() {
       <main className="py-8">
         {currentState === 'informationInput' && (
           <InformationInputForm 
-            initialData={userInfo} 
+            initialData={profile} 
             onNext={handleInformationNext} 
           />
         )}

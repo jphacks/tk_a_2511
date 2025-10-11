@@ -19,11 +19,11 @@ const experienceDetailsMap: { [key: string]: string[] } = {
 
 const ExperienceInputForm: React.FC<ExperienceInputFormProps> = ({ initialData, onNext, onBack }) => {
   const [experiences, setExperiences] = useState<Experience[]>(initialData && initialData.length > 0 ? initialData : [
-    { experienceType: '', title: '', description: '', periodStart: '', periodEnd: '', organization: '', tags: [] }
+    { experienceType: '', title: '', description: '', periodStart: '', periodEnd: '', tags: [] }
   ]);
 
   const addExperience = () => {
-    setExperiences([...experiences, { experienceType: '', title: '', description: '', periodStart: '', periodEnd: '', organization: '', tags: [] }]);
+    setExperiences([...experiences, { experienceType: '', title: '', description: '', periodStart: '', periodEnd: '', tags: [] }]);
   };
 
   const removeExperience = (index: number) => {
@@ -171,7 +171,7 @@ const ExperienceInputForm: React.FC<ExperienceInputFormProps> = ({ initialData, 
                 )}
 
                 {/* 4. 組織名 */}
-                {experience.experienceType && experience.title && (
+                {/* {experience.experienceType && experience.title && (
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-1">
                       組織名
@@ -184,7 +184,7 @@ const ExperienceInputForm: React.FC<ExperienceInputFormProps> = ({ initialData, 
                       placeholder="所属組織や大学名など"
                     />
                   </div>
-                )}
+                )} */}
 
                 {/* 5. 概要 */}
                 {experience.experienceType && experience.title && (

@@ -1,13 +1,13 @@
 import React, { useState } from 'react';
-import { UserInfo } from '../types';
+import { Profile } from '../types';
 
 interface InformationInputFormProps {
-  initialData?: UserInfo;
-  onNext: (data: UserInfo) => void;
+  initialData?: Profile;
+  onNext: (data: Profile) => void;
 }
 
 const InformationInputForm: React.FC<InformationInputFormProps> = ({ initialData, onNext }) => {
-  const [userInfo, setUserInfo] = useState<UserInfo>(initialData || {
+  const [userInfo, setUserInfo] = useState<Profile>(initialData || {
     name: '',
     title: '',
     summary: '',
