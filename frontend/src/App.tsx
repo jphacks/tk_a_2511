@@ -96,21 +96,21 @@ function App() {
             initialData={skills}
             onNext={handleSkillNext}
             onBack={handleBackToInformation}
-          />
-        )}
+            />
+          )}
 
         {currentState === 'experienceInput' && (
           <ExperienceInputForm 
-            initialData={experiences}
-            onNext={handleExperienceNext}
-            onBack={handleBackToSkill}
+          initialData={experiences}
+          onNext={handleExperienceNext}
+          onBack={handleBackToSkill}
           />
         )}
 
         {currentState === 'completion' && (
           <CompletionPage 
-            data={getCompleteData()}
-            onBackToStart={handleBackToStart}
+          data={getCompleteData()}
+          onBackToStart={handleBackToStart}
           />
         )}
       </main>
