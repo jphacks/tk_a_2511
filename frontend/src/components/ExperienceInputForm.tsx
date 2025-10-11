@@ -19,11 +19,11 @@ const experienceDetailsMap: { [key: string]: string[] } = {
 
 const ExperienceInputForm: React.FC<ExperienceInputFormProps> = ({ initialData, onNext, onBack }) => {
   const [experiences, setExperiences] = useState<Experience[]>(initialData && initialData.length > 0 ? initialData : [
-    { experienceType: '', detail: '', description: '' }
+    { experienceType: '', title: '', description: '', period: '', organization: '', tags: [] }
   ]);
 
   const addExperience = () => {
-    setExperiences([...experiences, { experienceType: '', detail: '', description: '' }]);
+    setExperiences([...experiences, { experienceType: '', title: '', description: '', period: '', organization: '', tags: [] }]);
   };
 
   const removeExperience = (index: number) => {
@@ -35,9 +35,9 @@ const ExperienceInputForm: React.FC<ExperienceInputFormProps> = ({ initialData, 
   const updateExperience = (index: number, field: keyof Experience, value: string) => {
     const updatedExperiences = experiences.map((exp, i) => {
       if (i === index) {
-        // 経験の種類が変更されたら、詳細をリセット
+        // 経験の種類が変更されたら、タイトルをリセット
         if (field === 'experienceType') {
-          return { ...exp, [field]: value, detail: '' };
+          return { ...exp, [field]: value, title: '' };
         }
         return { ...exp, [field]: value };
       }
@@ -109,7 +109,7 @@ const ExperienceInputForm: React.FC<ExperienceInputFormProps> = ({ initialData, 
                   </select>
                 </div>
 
-                {/* 2. 詳細（経験の種類が選択されたら表示） */}
+                {/* 2. タイトル（経験の種類が選択されたら表示） */}
                 {experience.experienceType && (
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-1">
@@ -122,8 +122,8 @@ const ExperienceInputForm: React.FC<ExperienceInputFormProps> = ({ initialData, 
                     </label>
                     <select
                       required
-                      value={experience.detail}
-                      onChange={(e) => updateExperience(index, 'detail', e.target.value)}
+                      value={experience.title}
+                      onChange={(e) => updateExperience(index, 'title', e.target.value)}
                       className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
                     >
                       <option value="">選択してください</option>
@@ -136,8 +136,41 @@ const ExperienceInputForm: React.FC<ExperienceInputFormProps> = ({ initialData, 
                   </div>
                 )}
 
-                {/* 3. 概要（詳細が選択されたら表示） */}
-                {experience.experienceType && experience.detail && (
+                {/* 3. 期間 */}
+                {experience.experienceType && experience.title && (
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                      期間 *
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      value={experience.period}
+                      onChange={(e) => updateExperience(index, 'period', e.target.value)}
+                      className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      placeholder="2023年4月 - 2024年3月"
+                    />
+                  </div>
+                )}
+
+                {/* 4. 組織名 */}
+                {experience.experienceType && experience.title && (
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                      組織名
+                    </label>
+                    <input
+                      type="text"
+                      value={experience.organization}
+                      onChange={(e) => updateExperience(index, 'organization', e.target.value)}
+                      className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      placeholder="所属組織や大学名など"
+                    />
+                  </div>
+                )}
+
+                {/* 5. 概要 */}
+                {experience.experienceType && experience.title && (
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-1">
                       概要 *

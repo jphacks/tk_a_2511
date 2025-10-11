@@ -31,4 +31,3 @@ export interface SkillMapData {
 export interface SkillInputFormProps {
   onSubmit: (data: SkillMapData) => void;
 }
-

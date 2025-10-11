@@ -9,7 +9,7 @@ type AppState = 'informationInput' | 'skillInput' | 'experienceInput' | 'complet
 
 function App() {
   const [currentState, setCurrentState] = useState<AppState>('informationInput');
-  const [userInfo, setUserInfo] = useState<UserInfo>({ name: '', title: '', summary: '' });
+  const [userInfo, setUserInfo] = useState<UserInfo>({ name: '', title: '', summary: '', email: '' });
   const [skills, setSkills] = useState<Skill[]>([]);
   const [experiences, setExperiences] = useState<Experience[]>([]);
 
@@ -38,7 +38,7 @@ function App() {
 
   const handleBackToStart = () => {
     setCurrentState('informationInput');
-    setUserInfo({ name: '', title: '', summary: '' });
+    setUserInfo({ name: '', title: '', summary: '', email: '' });
     setSkills([]);
     setExperiences([]);
   };
@@ -46,7 +46,6 @@ function App() {
   const getCompleteData = (): SkillMapData => ({
     userInfo,
     skills,
-    projects: [],
     experiences
   });
 
