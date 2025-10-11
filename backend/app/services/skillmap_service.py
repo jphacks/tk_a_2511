@@ -63,6 +63,7 @@ class SkillMapService:
             ValueError: データが無効な場合
             Exception: ファイル生成でエラーが発生した場合
         """
+        print(data)
         if not data:
             raise ValueError('ユーザーデータが提供されていません')
         
