@@ -1,0 +1,180 @@
+import React, { useState } from 'react';
+import { Experience } from '../types';
+
+interface ExperienceInputFormProps {
+  initialData?: Experience[];
+  onNext: (data: Experience[]) => void;
+  onBack: () => void;
+}
+
+// 経験の種類ごとの詳細オプション
+const experienceDetailsMap: { [key: string]: string[] } = {
+  '長期インターン': ['FUJIFILM', 'SoftBank', 'dip', 'Rakuten', 'CyberAgent', 'LINE', 'Mercari', 'DeNA', 'その他'],
+  'ハッカソン': ['JPHACKS', 'HACKU', 'SpoLab', 'OpenHack', 'Junction', 'その他'],
+  '講義': ['情報工学', 'データサイエンス', 'AI・機械学習', 'Web開発', 'モバイル開発', 'セキュリティ', 'その他'],
+  '留学': ['アメリカ', 'イギリス', 'カナダ', 'オーストラリア', 'ドイツ', 'フランス', '中国', '韓国', 'その他'],
+  '資格取得': ['情報処理技術者', 'AWS認定', 'TOEIC', 'TOEFL', 'Google認定', 'Microsoft認定', 'その他'],
+  '研究活動': ['学部研究', '修士研究', '博士研究', '共同研究', 'その他'],
+};
+
+const ExperienceInputForm: React.FC<ExperienceInputFormProps> = ({ initialData, onNext, onBack }) => {
+  const [experiences, setExperiences] = useState<Experience[]>(initialData && initialData.length > 0 ? initialData : [
+    { experienceType: '', detail: '', description: '' }
+  ]);
+
+  const addExperience = () => {
+    setExperiences([...experiences, { experienceType: '', detail: '', description: '' }]);
+  };
+
+  const removeExperience = (index: number) => {
+    if (experiences.length > 1) {
+      setExperiences(experiences.filter((_, i) => i !== index));
+    }
+  };
+
+  const updateExperience = (index: number, field: keyof Experience, value: string) => {
+    const updatedExperiences = experiences.map((exp, i) => {
+      if (i === index) {
+        // 経験の種類が変更されたら、詳細をリセット
+        if (field === 'experienceType') {
+          return { ...exp, [field]: value, detail: '' };
+        }
+        return { ...exp, [field]: value };
+      }
+      return exp;
+    });
+    setExperiences(updatedExperiences);
+  };
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const validExperiences = experiences.filter(exp => exp.experienceType.trim() !== '');
+    onNext(validExperiences);
+  };
+
+  return (
+    <div className="max-w-4xl mx-auto p-6 bg-white rounded-lg shadow-lg">
+      <div className="mb-6">
+        <h2 className="text-2xl font-bold text-gray-800">経験情報入力</h2>
+        <p className="text-sm text-gray-600 mt-2">ステップ 3 / 3</p>
+      </div>
+      
+      <form onSubmit={handleSubmit} className="space-y-6">
+        <div className="bg-gray-50 p-6 rounded-lg">
+          <div className="flex justify-between items-center mb-4">
+            <h3 className="text-lg font-semibold text-gray-700">経験情報</h3>
+            <button
+              type="button"
+              onClick={addExperience}
+              className="px-4 py-2 bg-green-500 text-white rounded-md hover:bg-green-600 transition-colors"
+            >
+              経験追加
+            </button>
+          </div>
+          
+          {experiences.map((experience, index) => (
+            <div key={index} className="bg-white p-4 rounded-md mb-4 border">
+              <div className="flex justify-between items-center mb-3">
+                <span className="text-sm font-medium text-gray-600">経験 {index + 1}</span>
+                {experiences.length > 1 && (
+                  <button
+                    type="button"
+                    onClick={() => removeExperience(index)}
+                    className="text-red-500 hover:text-red-700 text-sm"
+                  >
+                    削除
+                  </button>
+                )}
+              </div>
+              
+              <div className="space-y-4">
+                {/* 1. 経験の種類 */}
+                <div>
+                  <label className="block text-sm font-medium text-gray-700 mb-1">
+                    経験の種類 *
+                  </label>
+                  <select
+                    required
+                    value={experience.experienceType}
+                    onChange={(e) => updateExperience(index, 'experienceType', e.target.value)}
+                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  >
+                    <option value="">選択してください</option>
+                    <option value="長期インターン">長期インターン</option>
+                    <option value="ハッカソン">ハッカソン</option>
+                    <option value="講義">講義</option>
+                    <option value="留学">留学</option>
+                    <option value="資格取得">資格取得</option>
+                    <option value="研究活動">研究活動</option>
+                  </select>
+                </div>
+
+                {/* 2. 詳細（経験の種類が選択されたら表示） */}
+                {experience.experienceType && (
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                      {experience.experienceType === '長期インターン' && '企業名 *'}
+                      {experience.experienceType === 'ハッカソン' && 'ハッカソン名 *'}
+                      {experience.experienceType === '講義' && '講義名 *'}
+                      {experience.experienceType === '留学' && '国 *'}
+                      {experience.experienceType === '資格取得' && '資格名 *'}
+                      {experience.experienceType === '研究活動' && '研究内容 *'}
+                    </label>
+                    <select
+                      required
+                      value={experience.detail}
+                      onChange={(e) => updateExperience(index, 'detail', e.target.value)}
+                      className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                    >
+                      <option value="">選択してください</option>
+                      {experienceDetailsMap[experience.experienceType]?.map((option) => (
+                        <option key={option} value={option}>
+                          {option}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                )}
+
+                {/* 3. 概要（詳細が選択されたら表示） */}
+                {experience.experienceType && experience.detail && (
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                      概要 *
+                    </label>
+                    <textarea
+                      required
+                      value={experience.description}
+                      onChange={(e) => updateExperience(index, 'description', e.target.value)}
+                      className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      rows={3}
+                      placeholder={`${experience.experienceType}での経験について詳しく記入してください...`}
+                    />
+                  </div>
+                )}
+              </div>
+            </div>
+          ))}
+        </div>
+
+        <div className="flex justify-between">
+          <button
+            type="button"
+            onClick={onBack}
+            className="px-8 py-3 bg-gray-500 text-white rounded-lg hover:bg-gray-600 transition-colors font-medium"
+          >
+            戻る
+          </button>
+          <button
+            type="submit"
+            className="px-8 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors font-medium"
+          >
+            完了
+          </button>
+        </div>
+      </form>
+    </div>
+  );
+};
+
+export default ExperienceInputForm;
