@@ -78,7 +78,8 @@ python run.py
 - `GET /health/live` - Liveness probe
 
 ### SkillMap関連
-- `POST /api/generate-skillmap` - SkillMapファイル生成
+- `POST /api/generate-skillmap` - SkillMapファイル生成（JSON形式）
+- `POST /api/generate-html-profile` - インタラクティブHTMLプロフィール生成 ⭐ NEW
 - `POST /api/parse-skillmap` - SkillMapファイル解析
 - `POST /api/skillmap-info` - SkillMapデータ情報取得
 
@@ -118,22 +119,54 @@ python run.py
 
 ## 📝 使用例
 
-### SkillMapファイル生成
+### SkillMapファイル生成（JSON形式）
 ```bash
-curl -X POST http://localhost:5000/api/generate-skillmap \
+curl -X POST http://localhost:5100/api/generate-skillmap \
   -H "Content-Type: application/json" \
   -d '{"skills": ["Python", "JavaScript"], "level": 3}'
 ```
 
+### インタラクティブHTMLプロフィール生成 ⭐ NEW
+```bash
+curl -X POST http://localhost:5100/api/generate-html-profile \
+  -H "Content-Type: application/json" \
+  -d '{
+    "profile": {
+      "name": "田中健太",
+      "title": "フルスタックエンジニア",
+      "email": "tanaka@example.com",
+      "summary": "4年の経験を持つフルスタックエンジニア"
+    },
+    "skills": [
+      {
+        "name": "Python",
+        "category": "programming",
+        "level": 5,
+        "years": 4,
+        "tags": ["機械学習", "バックエンド"]
+      }
+    ],
+    "experiences": [
+      {
+        "title": "長期インターン",
+        "period": "2023/04 - 現在",
+        "organization": "IT企業",
+        "description": "フルスタック開発を担当",
+        "tags": ["Python", "React"]
+      }
+    ]
+  }'
+```
+
 ### 画像からコード抽出
 ```bash
-curl -X POST http://localhost:5000/api/ocr-code-from-image \
+curl -X POST http://localhost:5100/api/ocr-code-from-image \
   -F "file=@code_image.png"
 ```
 
 ### 習熟度予測
 ```bash
-curl -X POST http://localhost:5000/api/predict-proficiency \
+curl -X POST http://localhost:5100/api/predict-proficiency \
   -H "Content-Type: application/json" \
   -d '{"code_text": "def hello_world():\n    print(\"Hello, World!\")"}'
 ```
