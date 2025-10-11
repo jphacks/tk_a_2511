@@ -5,6 +5,9 @@ module.exports = {
   ],
   theme: {
     extend: {
+      fontFamily: {
+        sans: ['"Noto Sans JP"', 'sans-serif'],
+      },
       colors: {
         // プライマリーカラー（メインアクション）
         // #2988BC - 次へ、完了、メインCTA、ヘッダー/フッター
