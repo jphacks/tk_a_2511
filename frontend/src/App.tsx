@@ -1,29 +1,54 @@
 import React, { useState } from 'react';
+import InformationInputForm from './components/InformationInputFrom';
 import SkillInputForm from './components/SkillInputForm';
-import SkillDropzone from './components/SkillDropzone';
-import SkillVisualizer from './components/SkillVisualizer';
-import { SkillMapData } from './types';
+import ExperienceInputForm from './components/ExperienceInputForm';
+import CompletionPage from './components/CompletionPage';
+import { SkillMapData, UserInfo, Skill, Experience } from './types';
 
-type AppState = 'input' | 'dropzone' | 'visualize';
+type AppState = 'informationInput' | 'skillInput' | 'experienceInput' | 'completion';
 
 function App() {
-  const [currentState, setCurrentState] = useState<AppState>('input');
-  const [parsedData, setParsedData] = useState<SkillMapData | null>(null);
+  const [currentState, setCurrentState] = useState<AppState>('informationInput');
+  const [userInfo, setUserInfo] = useState<UserInfo>({ name: '', title: '', summary: '' });
+  const [skills, setSkills] = useState<Skill[]>([]);
+  const [experiences, setExperiences] = useState<Experience[]>([]);
 
-  const handleDataParsed = (data: SkillMapData) => {
-    setParsedData(data);
-    setCurrentState('visualize');
+  const handleInformationNext = (data: UserInfo) => {
+    setUserInfo(data);
+    setCurrentState('skillInput');
   };
 
-  const handleBackToInput = () => {
-    setCurrentState('input');
-    setParsedData(null);
+  const handleSkillNext = (data: Skill[]) => {
+    setSkills(data);
+    setCurrentState('experienceInput');
   };
 
-  const handleBackToDropzone = () => {
-    setCurrentState('dropzone');
-    setParsedData(null);
+  const handleExperienceNext = (data: Experience[]) => {
+    setExperiences(data);
+    setCurrentState('completion');
   };
+
+  const handleBackToInformation = () => {
+    setCurrentState('informationInput');
+  };
+
+  const handleBackToSkill = () => {
+    setCurrentState('skillInput');
+  };
+
+  const handleBackToStart = () => {
+    setCurrentState('informationInput');
+    setUserInfo({ name: '', title: '', summary: '' });
+    setSkills([]);
+    setExperiences([]);
+  };
+
+  const getCompleteData = (): SkillMapData => ({
+    userInfo,
+    skills,
+    projects: [],
+    experiences
+  });
 
   return (
     <div className="min-h-screen bg-gray-100">
@@ -34,47 +59,59 @@ function App() {
               <h1 className="text-2xl font-bold text-gray-900">SkillMap Visualizer</h1>
             </div>
             <nav className="flex space-x-4">
-              <button
-                onClick={() => setCurrentState('input')}
-                className={`px-3 py-2 rounded-md text-sm font-medium transition-colors ${
-                  currentState === 'input'
-                    ? 'bg-blue-100 text-blue-700'
-                    : 'text-gray-500 hover:text-gray-700'
-                }`}
-              >
-                スキル入力
-              </button>
-              <button
-                onClick={() => setCurrentState('dropzone')}
-                className={`px-3 py-2 rounded-md text-sm font-medium transition-colors ${
-                  currentState === 'dropzone'
-                    ? 'bg-blue-100 text-blue-700'
-                    : 'text-gray-500 hover:text-gray-700'
-                }`}
-              >
-                ファイル解析
-              </button>
+              <div className="flex items-center space-x-2">
+                <span className={`px-3 py-1 rounded-full text-xs font-medium ${
+                  currentState === 'informationInput' ? 'bg-blue-500 text-white' : 
+                  userInfo.name ? 'bg-green-500 text-white' : 'bg-gray-200 text-gray-600'
+                }`}>
+                  1. ユーザー情報
+                </span>
+                <span className={`px-3 py-1 rounded-full text-xs font-medium ${
+                  currentState === 'skillInput' ? 'bg-blue-500 text-white' : 
+                  skills.length > 0 ? 'bg-green-500 text-white' : 'bg-gray-200 text-gray-600'
+                }`}>
+                  2. スキル情報
+                </span>
+                <span className={`px-3 py-1 rounded-full text-xs font-medium ${
+                  currentState === 'experienceInput' ? 'bg-blue-500 text-white' : 
+                  experiences.length > 0 || currentState === 'completion' ? 'bg-green-500 text-white' : 'bg-gray-200 text-gray-600'
+                }`}>
+                  3. 経験情報
+                </span>
+              </div>
             </nav>
           </div>
         </div>
       </header>
 
       <main className="py-8">
-        {currentState === 'input' && (
-          <SkillInputForm onSubmit={(data) => {
-            console.log('Generated data:', data);
-            alert('スキルマップファイルが生成されました！');
-          }} />
+        {currentState === 'informationInput' && (
+          <InformationInputForm 
+            initialData={userInfo} 
+            onNext={handleInformationNext} 
+          />
         )}
-        
-        {currentState === 'dropzone' && (
-          <SkillDropzone onDataParsed={handleDataParsed} />
+
+        {currentState === 'skillInput' && (
+          <SkillInputForm 
+            initialData={skills}
+            onNext={handleSkillNext}
+            onBack={handleBackToInformation}
+          />
         )}
-        
-        {currentState === 'visualize' && parsedData && (
-          <SkillVisualizer 
-            data={parsedData} 
-            onBack={currentState === 'visualize' ? handleBackToDropzone : handleBackToInput}
+
+        {currentState === 'experienceInput' && (
+          <ExperienceInputForm 
+            initialData={experiences}
+            onNext={handleExperienceNext}
+            onBack={handleBackToSkill}
+          />
+        )}
+
+        {currentState === 'completion' && (
+          <CompletionPage 
+            data={getCompleteData()}
+            onBackToStart={handleBackToStart}
           />
         )}
       </main>

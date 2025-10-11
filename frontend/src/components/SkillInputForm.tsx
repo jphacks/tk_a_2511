@@ -1,22 +1,17 @@
 import React, { useState } from 'react';
-import { SkillMapData, Skill, Project, SkillInputFormProps } from '../types';
+import { Skill } from '../types';
 
-const SkillInputForm: React.FC<SkillInputFormProps> = ({ onSubmit }) => {
-  const [userInfo, setUserInfo] = useState({
-    name: '',
-    title: '',
-    summary: ''
-  });
+interface SkillInputFormProps {
+  initialData?: Skill[];
+  onNext: (data: Skill[]) => void;
+  onBack: () => void;
+}
 
-  const [skills, setSkills] = useState<Skill[]>([
+const SkillInputForm: React.FC<SkillInputFormProps> = ({ initialData, onNext, onBack }) => {
+  const [skills, setSkills] = useState<Skill[]>(initialData && initialData.length > 0 ? initialData : [
     { name: '', category: '', proficiency: 3 }
   ]);
 
-  const [projects, setProjects] = useState<Project[]>([
-    { name: '', description: '', technologiesUsed: [] }
-  ]);
-
-  const [isSubmitting, setIsSubmitting] = useState(false);
   const [isCapturing, setIsCapturing] = useState(false);
 
   const captureAndAutoFill = async () => {
@@ -99,123 +94,24 @@ const SkillInputForm: React.FC<SkillInputFormProps> = ({ onSubmit }) => {
     setSkills(updatedSkills);
   };
 
-  const addProject = () => {
-    setProjects([...projects, { name: '', description: '', technologiesUsed: [] }]);
-  };
-
-  const removeProject = (index: number) => {
-    if (projects.length > 1) {
-      setProjects(projects.filter((_, i) => i !== index));
-    }
-  };
-
-  const updateProject = (index: number, field: keyof Project, value: string | string[]) => {
-    const updatedProjects = projects.map((project, i) => 
-      i === index ? { ...project, [field]: value } : project
-    );
-    setProjects(updatedProjects);
-  };
-
-  const updateProjectTechnologies = (projectIndex: number, techString: string) => {
-    const technologies = techString.split(',').map(tech => tech.trim()).filter(tech => tech);
-    updateProject(projectIndex, 'technologiesUsed', technologies);
-  };
-
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    setIsSubmitting(true);
-
-    try {
-      const data: SkillMapData = {
-        userInfo,
-        skills: skills.filter(skill => skill.name.trim() !== ''),
-        projects: projects.filter(project => project.name.trim() !== '')
-      };
-
-      const response = await fetch('http://localhost:5000/api/generate-skillmap', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify(data),
-      });
-
-      if (!response.ok) {
-        throw new Error('ファイル生成に失敗しました');
-      }
-
-      // ファイルをダウンロード
-      const blob = await response.blob();
-      const url = window.URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = 'skill.skillmap';
-      document.body.appendChild(a);
-      a.click();
-      window.URL.revokeObjectURL(url);
-      document.body.removeChild(a);
-
-      onSubmit(data);
-    } catch (error) {
-      console.error('Error:', error);
-      alert('エラーが発生しました: ' + (error as Error).message);
-    } finally {
-      setIsSubmitting(false);
+    const validSkills = skills.filter(skill => skill.name.trim() !== '');
+    if (validSkills.length === 0) {
+      alert('少なくとも1つのスキルを入力してください');
+      return;
     }
+    onNext(validSkills);
   };
 
   return (
     <div className="max-w-4xl mx-auto p-6 bg-white rounded-lg shadow-lg">
-      <h2 className="text-2xl font-bold text-gray-800 mb-6">スキルマップ生成</h2>
+      <div className="mb-6">
+        <h2 className="text-2xl font-bold text-gray-800">スキル情報入力</h2>
+        <p className="text-sm text-gray-600 mt-2">ステップ 2 / 3</p>
+      </div>
       
-      <form onSubmit={handleSubmit} className="space-y-8">
-        {/* ユーザー情報 */}
-        <div className="bg-gray-50 p-6 rounded-lg">
-          <h3 className="text-lg font-semibold text-gray-700 mb-4">ユーザー情報</h3>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                名前 *
-              </label>
-              <input
-                type="text"
-                required
-                value={userInfo.name}
-                onChange={(e) => setUserInfo({ ...userInfo, name: e.target.value })}
-                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-                placeholder="山田太郎"
-              />
-            </div>
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
-                役職 *
-              </label>
-              <input
-                type="text"
-                required
-                value={userInfo.title}
-                onChange={(e) => setUserInfo({ ...userInfo, title: e.target.value })}
-                className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-                placeholder="Web Developer"
-              />
-            </div>
-          </div>
-          <div className="mt-4">
-            <label className="block text-sm font-medium text-gray-700 mb-2">
-              概要 *
-            </label>
-            <textarea
-              required
-              value={userInfo.summary}
-              onChange={(e) => setUserInfo({ ...userInfo, summary: e.target.value })}
-              className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-              rows={3}
-              placeholder="バックエンド開発が得意なデベロッパーです。PythonとTypeScriptを主に使っています。"
-            />
-          </div>
-        </div>
-
-        {/* スキル情報 */}
+      <form onSubmit={handleSubmit} className="space-y-6">
         <div className="bg-gray-50 p-6 rounded-lg">
           <div className="flex justify-between items-center mb-4">
             <h3 className="text-lg font-semibold text-gray-700">スキル情報</h3>
@@ -280,9 +176,9 @@ const SkillInputForm: React.FC<SkillInputFormProps> = ({ onSubmit }) => {
                   >
                     <option value="">選択してください</option>
                     <option value="Programming Language">プログラミング言語</option>
+                    <option value="Natural Language">自然言語</option>
                     <option value="Framework/Library">フレームワーク/ライブラリ</option>
                     <option value="Tool">ツール</option>
-                    {/* <option value="Database">データベース</option> */}
                     <option value="Cloud">クラウド</option>
                     <option value="Other">その他</option>
                   </select>
@@ -309,86 +205,19 @@ const SkillInputForm: React.FC<SkillInputFormProps> = ({ onSubmit }) => {
           ))}
         </div>
 
-        {/* プロジェクト情報 */}
-        <div className="bg-gray-50 p-6 rounded-lg">
-          <div className="flex justify-between items-center mb-4">
-            <h3 className="text-lg font-semibold text-gray-700">プロジェクト情報</h3>
-            <button
-              type="button"
-              onClick={addProject}
-              className="px-4 py-2 bg-green-500 text-white rounded-md hover:bg-green-600 transition-colors"
-            >
-              プロジェクト追加
-            </button>
-          </div>
-          
-          {projects.map((project, index) => (
-            <div key={index} className="bg-white p-4 rounded-md mb-4 border">
-              <div className="flex justify-between items-center mb-3">
-                <span className="text-sm font-medium text-gray-600">プロジェクト {index + 1}</span>
-                {projects.length > 1 && (
-                  <button
-                    type="button"
-                    onClick={() => removeProject(index)}
-                    className="text-red-500 hover:text-red-700 text-sm"
-                  >
-                    削除
-                  </button>
-                )}
-              </div>
-              
-              <div className="space-y-4">
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">
-                    プロジェクト名 *
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    value={project.name}
-                    onChange={(e) => updateProject(index, 'name', e.target.value)}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-                    placeholder="スキルマップ可視化ツール"
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">
-                    説明 *
-                  </label>
-                  <textarea
-                    required
-                    value={project.description}
-                    onChange={(e) => updateProject(index, 'description', e.target.value)}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-                    rows={2}
-                    placeholder="本プロジェクト。PythonとReactを用いて開発。"
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-1">
-                    使用技術（カンマ区切り）
-                  </label>
-                  <input
-                    type="text"
-                    value={project.technologiesUsed.join(', ')}
-                    onChange={(e) => updateProjectTechnologies(index, e.target.value)}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-                    placeholder="Python, Flask, React, TypeScript, TailwindCSS"
-                  />
-                </div>
-              </div>
-            </div>
-          ))}
-        </div>
-
-        {/* 送信ボタン */}
-        <div className="flex justify-center">
+        <div className="flex justify-between">
+          <button
+            type="button"
+            onClick={onBack}
+            className="px-8 py-3 bg-gray-500 text-white rounded-lg hover:bg-gray-600 transition-colors font-medium"
+          >
+            戻る
+          </button>
           <button
             type="submit"
-            disabled={isSubmitting}
-            className="px-8 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 disabled:bg-gray-400 disabled:cursor-not-allowed transition-colors font-medium"
+            className="px-8 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors font-medium"
           >
-            {isSubmitting ? '生成中...' : 'スキルマップファイルを生成'}
+            次へ
           </button>
         </div>
       </form>
