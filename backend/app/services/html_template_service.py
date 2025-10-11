@@ -115,8 +115,13 @@ class HTMLTemplateService:
         skills = user_data.get('skills', [])
         experiences = user_data.get('experiences', [])
         
-        total_skills = len(skills)
-        avg_years = round(sum(skill.get('years', 0) for skill in skills) / max(len(skills), 1), 1)
+        # エキスパートスキル数（レベル4-5のスキル）
+        expert_skills = len([s for s in skills if s.get('level', 0) >= 4])
+        
+        # スキルカテゴリ数（スキルが存在するカテゴリの数）
+        skill_categories = len(set(s.get('category', '') for s in skills if s.get('category', '')))
+        
+        # プロジェクト数
         total_projects = len(experiences)
         
         # HTMLテンプレートを生成
@@ -610,16 +615,19 @@ class HTMLTemplateService:
       <div id="tab-overview" class="tab-content active">
         <div class="summary-cards">
           <div class="summary-card">
-            <div class="number">{total_skills}</div>
-            <div class="label">総スキル数</div>
+            <div class="number">{expert_skills}</div>
+            <div class="label">エキスパートスキル</div>
+            <div class="sublabel" style="font-size: 12px; margin-top: 4px; opacity: 0.8;">(レベル4-5)</div>
           </div>
           <div class="summary-card">
-            <div class="number">{avg_years}</div>
-            <div class="label">平均経験年数</div>
+            <div class="number">{skill_categories}</div>
+            <div class="label">スキルカテゴリ</div>
+            <div class="sublabel" style="font-size: 12px; margin-top: 4px; opacity: 0.8;">領域</div>
           </div>
           <div class="summary-card">
             <div class="number">{total_projects}</div>
             <div class="label">プロジェクト</div>
+            <div class="sublabel" style="font-size: 12px; margin-top: 4px; opacity: 0.8;">件</div>
           </div>
         </div>
         
