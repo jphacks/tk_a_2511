@@ -1,7 +1,7 @@
 # OPENME -Interactive Profile EcoSystem-
 
 [![OPENMEのロゴ](https://github.com/jphacks/tk_a_2511/blob/main/resources/openme_logo.jpeg)](https://youtu.be/w3sQagsR0K8)
-画像をクリックすると動画ページに飛びます。
+動画は画像をクリック、もしくはこちらから→ [https://youtu.be/w3sQagsR0K8](https://youtu.be/w3sQagsR0K8)
 
 ## 製品概要
 ### 背景(製品開発のきっかけ、課題等）
