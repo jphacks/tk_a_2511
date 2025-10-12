@@ -15,11 +15,13 @@ const StartPage: React.FC<StartPageProps> = ({ onNewCreate, onEditExisting }) =>
       <div className="max-w-2xl w-full mx-auto p-8">
         {/* タイトルセクション */}
         <div className="text-center mb-12">
-          <h1 className="text-4xl font-bold text-gray-800 mb-4">
-            SkillMap Visualizer
-          </h1>
+          <img 
+            src="/openme_logo.png" 
+            alt="OPENME" 
+            className="h-40 mx-auto mb-4"
+          />
           <p className="text-lg text-gray-600">
-            スキルと経験を可視化するインタラクティブなプロフィールを作成
+            簡単・便利にプロフィールを伝えるメディアを生成
           </p>
         </div>
 

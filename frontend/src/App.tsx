@@ -74,7 +74,7 @@ function App() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center py-6">
             <div className="flex items-center">
-              <h1 className="text-2xl font-bold text-white">PortProf Generator</h1>
+              <h1 className="text-2xl font-bold text-white">OPENME -PROFILE GENERATOR-</h1>
             </div>
             {currentState !== 'start' && currentState !== 'htmlUpload' && (
               <nav className="flex space-x-4">
@@ -153,7 +153,7 @@ function App() {
       <footer className="bg-accent-400 border-t border-accent-500">
         <div className="max-w-7xl mx-auto py-4 px-4 sm:px-6 lg:px-8">
           <p className="text-center text-sm text-white opacity-90">
-            SkillMap Visualizer - スキル情報を可視化するWebアプリケーション
+            OPENME - あなたのプロフィールを可視化するWebアプリケーション
           </p>
         </div>
       </footer>
