@@ -1,6 +1,6 @@
 # OPENME -Interactive Profile EcoSystem-
 
-[![OPENMEのロゴ](https://github.com/jphacks/tk_a_2511/blob/main/resources/openme_logo.jpeg)](https://www.youtube.com/watch?v=lA9EluZugD8)
+[![OPENMEのロゴ](https://github.com/jphacks/tk_a_2511/blob/main/resources/openme_logo.jpeg)](https://youtu.be/w3sQagsR0K8)
 
 ## 製品概要
 ### 背景(製品開発のきっかけ、課題等）
@@ -24,7 +24,7 @@
 
 このエコシステムを利用するユーザーは、まずブラウザ上のWebフォームにスキルや経験を入力すると、その内容を綺麗に可視化したHTMLファイル (.html) を自動で生成・ダウンロードすることができる。生成されたファイルは **1枚で完結**しているため、*どこでも開ける*、*どこにも依存しない*自分だけのプロフィールとして機能し、*いつでも*、*誰にでも*、そして*どんな方法でも*共有できる汎用的なプロフィール情報伝達メディアとなる。
 
-[![レーダーチャート部分](https://github.com/jphacks/tk_a_2511/blob/main/resources/radarchart.png)](https://www.youtube.com/watch?v=lA9EluZugD8)
+[![レーダーチャート部分](https://github.com/jphacks/tk_a_2511/blob/main/resources/radarchart.png)](https://youtu.be/w3sQagsR0K8)
 
 
 ### 特長
@@ -33,13 +33,13 @@
 インターネット接続やアカウント登録が不要で、**ブラウザさえあればどこでも開ける**。LinkedlnやLAPRASなどのサービスに縛られず、**自分のスキルを自分のデータとして持ち歩ける**ことが、このOPENMEシステムの最大の特長である。
 #### 2. インタラクティブな受信体験
 本システムで提案しているプロファイルHTMLは、文字が羅列されただけのドキュメントとは一線を画す。自己完結したプロファイルは、レーダーチャートをはじめとした見やすく整理されたUIや洗練されたデザインを持つことに加え、モーダル表示やカテゴリフィルタ等のインタラクティブな操作ができるように設計されている。これにより、静的なPDFでは伝わりにくい「スキルの構造」や「体験の軌跡」を**ひと目で理解でき、見る人にその人らしさが伝わる形で可視化**する。
-[![経験タイムライン](https://github.com/jphacks/tk_a_2511/blob/main/resources/timeline.png)](https://www.youtube.com/watch?v=lA9EluZugD8)
+[![経験タイムライン](https://github.com/jphacks/tk_a_2511/blob/main/resources/timeline.png)](https://youtu.be/w3sQagsR0K8)
 
 #### 3. 誰でも手軽に作成できるようにするためのWeb基盤
 WordやPowerpoint等で簡単に作成できるPDFとは異なり、HTMLはエンジニアにとっても作成難易度・コストが高い。この問題を解決するために、私たちは **アンケートのように答えていくだけで自分だけのHTMLプロファイルが生成されるWebアプリ** を制作した。これにより非エンジニアでも **ノーコードで容易に** オリジナルプロファイルを作成することができるため、間口を広く確保することが可能になっている。
 
-[![webアプリのスタート画面](https://github.com/jphacks/tk_a_2511/blob/main/resources/start_page.png)](https://www.youtube.com/watch?v=lA9EluZugD8)
-[![webアプリのスキル入力画面](https://github.com/jphacks/tk_a_2511/blob/main/resources/skill_page.png)](https://www.youtube.com/watch?v=lA9EluZugD8)
+[![webアプリのスタート画面](https://github.com/jphacks/tk_a_2511/blob/main/resources/start_page.png)](https://youtu.be/w3sQagsR0K8)
+[![webアプリのスキル入力画面](https://github.com/jphacks/tk_a_2511/blob/main/resources/skill_page.png)](https://youtu.be/w3sQagsR0K8)
 
 ここでポータブルプロフィールの類似事例を紹介すると、JSON ResumeというものがOSSとして開発されている。しかしこれはあまり広まっておらず、原因としてはJSONという非エンジニアには馴染みがないデータ形式と入力インターフェースの欠如が挙げられている。私たちが提案するOPENMEエコシステムでは、この2点は以上で述べたように解決されているため、幅広いユーザー層へリーチできる将来性がある。
 
